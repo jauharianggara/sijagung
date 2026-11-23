@@ -18,6 +18,8 @@ class LoginForm extends Model
     public $recaptchaToken;
 
     private $_user;
+    /** @var bool token reCAPTCHA sekali pakai — cegah verifikasi ganda validate()+login() */
+    private $_rcVerified = false;
 
 
     /**
@@ -45,6 +47,8 @@ class LoginForm extends Model
      */
     public function validateRecaptcha($attribute, $params)
     {
+        if ($this->_rcVerified) { return; } // sudah diverifikasi — jangan konsumsi token 2x
+        $this->_rcVerified = true;
         $token = $this->$attribute ?: (string)Yii::$app->request->post('g-recaptcha-response');
         if ($token === '') {
             $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Muat ulang halaman lalu coba lagi.');
