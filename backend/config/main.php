@@ -15,9 +15,6 @@ return [
     'controllerNamespace' => 'backend\controllers',
     'bootstrap' => ['log'],
     'modules' => [
-        'v1' => [
-            'class' => 'backend\modules\v1\Module',
-        ],
         'mimin' => [
             'class' => '\hscstudio\mimin\Module',
         ],
@@ -56,13 +53,8 @@ return [
             'cookieParams' => ['httpOnly' => true, 'sameSite' => 'Lax', 'secure' => YII_ENV_PROD],
         ],
         'response' => [
-            // SPBE B.6 — HSTS: header Strict-Transport-Security hanya dikirim pada
-            // produksi melalui HTTPS; browser mengabaikannya di HTTP (dev lokal aman)
-            'on afterSend' => static function () {
-                if (YII_ENV_PROD && Yii::$app->request->getIsSecure()) {
-                    Yii::$app->response->headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
-                }
-            },
+            // SPBE B.6 — HSTS via nginx (always flag), bukan app-level
+            // (bug getIsSecure() menyebabkan 500 di spora — jangan ulangi)
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -81,13 +73,6 @@ return [
             'enableStrictParsing' => false,
             'showScriptName' => false,
             'rules' => [
-                [
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'collectorapi/auth',
-                    'extraPatterns' => [
-                        'POST login' => 'login',
-                    ]
-                ],
             ],
         ],
 
@@ -114,7 +99,7 @@ return [
             //'debug/*',
             //'mimin/*',
             // only in dev mode
-            'v1/*',
+            // 'v1/*' dihapus — module v1 dihapus seluruhnya (SPBE T17)
         ],
     ],
     'params' => $params,

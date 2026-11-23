@@ -39,7 +39,7 @@ class User extends ActiveRecord implements IdentityInterface
     public function fields()
   	{
   		$fields = parent::fields();
-  		unset($fields['password'], $fields['password_hash'], $fields['password_reset_token']);
+  		unset($fields['password'], $fields['password_hash'], $fields['password_reset_token'], $fields['auth_key']);
   		return $fields;
   	}
 
