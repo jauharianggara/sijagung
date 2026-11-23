@@ -153,7 +153,7 @@ $this->title = 'SIJAGUNG 2.0';
                                     <div class="user-block" style="margin:25px">
                                         <span class="username">
                                             <h4>
-                                                <?= $item->judul ?>
+                                                <?= \yii\helpers\Html::encode($item->judul) ?>
                                             </h4>
                                             <a href="#" class="pull-right btn-box-tool"></a>
                                         </span>
@@ -165,7 +165,7 @@ $this->title = 'SIJAGUNG 2.0';
                                     <!-- /.user-block -->
                                     <div class="row" style="margin:10px">
                                         <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8 col-xl-8">
-                                            <?= $item->isi ?>
+                                            <?= \yii\helpers\Html::encode($item->isi) ?>
                                         </div>
                                     </div>
 
@@ -178,7 +178,7 @@ $this->title = 'SIJAGUNG 2.0';
 
                                                                         <?php
                                                                         if ($item->url_download != '') {
-                                                                            echo "<a href='" . $item->url_download . "' class='btn btn-primary'><i class='glyphicon glyphicon-download'></i>Download File</a>";
+                                                                            echo "<a href='" . \yii\helpers\Html::encode($item->url_download) . "' class='btn btn-primary'><i class='glyphicon glyphicon-download'></i>Download File</a>";
                                                                         }
                                                                         if ($item->fileUpload != '') {
                                                                             ?>
