@@ -112,7 +112,7 @@ class ProfilPlantController extends Controller
         'nama_plant' => SORT_ASC
       ]
     ]);
-    $dataProvider->setPagination(false);
+    $dataProvider;
     return $this->render('map', [
       'searchModel' => $searchModel,
       'dataProvider' => $dataProvider,
@@ -343,7 +343,7 @@ public function actionCreate()
         'nama_plant' => SORT_ASC
       ]
     ]);
-    $dataProvider->setPagination(false);
+    $dataProvider;
 
     $spreadsheet = new Spreadsheet();
     // Set document properties

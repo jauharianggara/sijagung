@@ -163,7 +163,7 @@ class ProvinsiGabunganController extends Controller
           ]
       ]);
       **/
-      $dataProvider->setPagination(false);
+      $dataProvider;
 
       $spreadsheet = new Spreadsheet();
       // Set document properties

@@ -1,8 +1,8 @@
 <?php
 
 use yii\helpers\Html;
-$this->registerJsFile("@web/plugins/Chart.js/Chart.min.js", [
-	'depends' => [\yii\web\JqueryAsset::className()]]
+$this->registerJsFile("https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js", [
+	'depends' => [\yii\web\JqueryAsset::className()], 'integrity' => 'sha384-hjtEWSfxVipaKknyGUhJZbhSbbepyHXBQlM78R56XnihJKl1YPeepRjUWc3aMMHH', 'crossOrigin' => 'anonymous']
 );
 
 $bulan1 =  date('m', strtotime('-2 months'));

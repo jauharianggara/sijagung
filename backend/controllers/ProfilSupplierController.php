@@ -48,7 +48,7 @@ class ProfilSupplierController extends Controller
         }
 
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        $dataProvider->setPagination(false);
+        $dataProvider;
 
         //
         /**
@@ -177,7 +177,7 @@ class ProfilSupplierController extends Controller
             ]
         ]);
         **/
-        $dataProvider->setPagination(false);
+        $dataProvider;
 
         $spreadsheet = new Spreadsheet();
         // Set document properties
@@ -267,7 +267,7 @@ class ProfilSupplierController extends Controller
         }
         if ($model->load(Yii::$app->request->get())) {
             $dataProvider = $model->search(Yii::$app->request->queryParams);
-            $dataProvider->setPagination(false);
+            $dataProvider;
             /**
             $dataProvider->setSort([
                  'defaultOrder' => ['profil_plant.nama_plant' => SORT_ASC],
@@ -291,7 +291,7 @@ class ProfilSupplierController extends Controller
             $searchModel->id_plant = \Yii::$app->user->id;
         }
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        $dataProvider->setPagination(false);
+        $dataProvider;
 
         $spreadsheet = new Spreadsheet();
         // Set document properties

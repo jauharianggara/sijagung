@@ -395,7 +395,7 @@ class InputDataPembelianController extends Controller
                 'dateAdd' => SORT_DESC,
             ]
         ]);
-        $dataProvider->setPagination(false);
+        $dataProvider;
         $spreadsheet = new Spreadsheet();
         // Set document properties
         $spreadsheet->getProperties()->setCreator("Anggara Jauhari")

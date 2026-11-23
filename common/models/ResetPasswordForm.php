@@ -81,6 +81,7 @@ class ResetPasswordForm extends Model
         $oldHash = $user->password_hash;
         $user->setPassword($this->password);
         $user->password_reset_token = null;
+        $user->generateAuthKey(); // SPBE T15 — rotasi auth_key: token API lama mati setelah reset
         $user->password_reset_token_created_at = null;
         $user->failed_attempts = 0;
         $user->locked_until = null;
@@ -91,6 +92,7 @@ class ResetPasswordForm extends Model
             'password_hash',
             'password_reset_token',
             'password_reset_token_created_at',
+            'auth_key',
             'failed_attempts',
             'locked_until',
         ]);

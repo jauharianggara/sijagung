@@ -136,6 +136,7 @@ class ProfilPlant extends \yii\db\ActiveRecord
             [['id_user', 'userAdd', 'userEdit', 'id_perusahaan', 'status'], 'integer'],
             [['dateAdd', 'dateEdit'], 'safe'],
             [['nama_plant', 'nama_lengkap', 'telpon', 'email', 'silo', 'kapasitas_silo', 'dryer', 'kapasitas', 'longitude', 'latitude', 'kapasitas_terpasang', 'ip_nama_perusahaan', 'ip_jalan', 'ip_desa', 'ip_kecamatan', 'ip_provinsi', 'ip_kota', 'ip_koordinat', 'ip_telepon', 'ip_fax', 'ip_email', 'ip_longitude', 'ip_latitude', 'pic_nama', 'pic_handphone', 'pic_email', 'username'], 'string', 'max' => 255],
+            [['email', 'ip_email', 'pic_email'], 'email', 'message' => 'Format email tidak valid.'], // SPBE D.1/T20 — validasi format email
             [['nama_plant', 'email', 'username'], 'required', 'on' => self::SCENARIO_CREATE],
             [['nama_plant', 'telpon', 'email', 'silo', 'kapasitas_silo', 'dryer', 'kapasitas', 'longitude', 'latitude', 'kapasitas_terpasang', 'ip_jalan', 'ip_desa', 'ip_kecamatan', 'ip_provinsi', 'ip_kota', 'ip_telepon', 'ip_fax', 'ip_email', 'jenisPorduksi'], 'required', 'on' => self::SCENARIO_UPDATE],
         ];

@@ -299,7 +299,7 @@ class DataProyeksiController extends Controller
                 'dateAdd' => SORT_DESC,
             ]
         ]);
-        $dataProvider->setPagination(false);
+        $dataProvider;
 
         $spreadsheet = new Spreadsheet();
         // Set document properties

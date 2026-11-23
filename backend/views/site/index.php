@@ -6,9 +6,9 @@ setlocale(LC_TIME, 'id_ID.UTF-8');
 $formatter = \Yii::$app->formatter;
 $formatter->locale = 'id-ID';
 $this->registerJsFile(
-    "@web/plugins/Chart.js/Chart.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.9.4/Chart.js",
     [
-        'depends' => [\yii\web\JqueryAsset::className()]
+        'depends' => [\yii\web\JqueryAsset::className()], 'integrity' => 'sha384-hjtEWSfxVipaKknyGUhJZbhSbbepyHXBQlM78R56XnihJKl1YPeepRjUWc3aMMHH', 'crossOrigin' => 'anonymous'
     ]
 );
 
