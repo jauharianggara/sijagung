@@ -7,6 +7,9 @@ $params = array_merge(
 );
 
 return [
+    'on beforeRequest' => function () {
+        \common\components\PasswordPolicy::enforce();
+    },
     'id' => 'SIJAGUNG',
     'basePath' => dirname(__DIR__),
     'controllerNamespace' => 'backend\controllers',
@@ -38,13 +41,28 @@ return [
             'timeZone'=> 'Asia/Jakarta',
         ],
         'user' => [
+            'class' => 'common\components\WebUser',
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
-            'identityCookie' => ['name' => '_identity-backend', 'httpOnly' => false],
+            'identityCookie' => ['name' => '_identity-backend-sijagung', 'httpOnly' => true, 'sameSite' => 'Lax', 'secure' => YII_ENV_PROD],
+            'authTimeout' => 3600,
+            // SPBE B.9 — batas total sesi sejak login (8 jam), terlepas dari aktivitas
+            'absoluteAuthTimeout' => 28800,
         ],
         'session' => [
             // this is the name of the session cookie used for login on the backend
-            'name' => 'smpjejaka-synergy-00218379',
+            'name' => 'sijagung-backend-synergy-2026',
+            'useStrictMode' => true,
+            'cookieParams' => ['httpOnly' => true, 'sameSite' => 'Lax', 'secure' => YII_ENV_PROD],
+        ],
+        'response' => [
+            // SPBE B.6 — HSTS: header Strict-Transport-Security hanya dikirim pada
+            // produksi melalui HTTPS; browser mengabaikannya di HTTP (dev lokal aman)
+            'on afterSend' => static function () {
+                if (YII_ENV_PROD && Yii::$app->request->getIsSecure()) {
+                    Yii::$app->response->headers->set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
+                }
+            },
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -94,7 +112,7 @@ return [
             'data-proyeksi/total-proyeksi',
 
             //'debug/*',
-            'mimin/*',
+            //'mimin/*',
             // only in dev mode
             'v1/*',
         ],

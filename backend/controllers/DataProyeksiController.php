@@ -106,6 +106,8 @@ class DataProyeksiController extends Controller
      */
     public function actionView($tahun, $id_plant)
     {
+        // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh mengakses
+        \common\components\AksesData::pastikanMilik($id_plant);
         $data = DataProyeksi::find()->where(['tahun' => $tahun, 'id_plant' => $id_plant])->orderBy(['bulan' => SORT_ASC])->all();
         $model = $data[0];
         return $this->render('view', [
@@ -122,6 +124,13 @@ class DataProyeksiController extends Controller
      */
     public function actionCreate()
     {
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_proyeksi); create menghapus seluruh data tahun tsb maka wajib ikut dikunci
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_proyeksi === 1) {
+            Yii::$app->session->setFlash('danger', 'Input data proyeksi sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         $model = new DataProyeksi();
         $model->id_plant = \Yii::$app->user->id;
         $model->tahun = date('Y') + 1;
@@ -168,6 +177,15 @@ class DataProyeksiController extends Controller
      */
     public function actionUpdate($tahun, $id_plant)
     {
+        // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh mengakses
+        \common\components\AksesData::pastikanMilik($id_plant);
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_proyeksi)
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_proyeksi === 1) {
+            Yii::$app->session->setFlash('danger', 'Perubahan data proyeksi sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         $data = DataProyeksi::find()
             ->where([
                 'tahun' => $tahun,
@@ -214,6 +232,8 @@ class DataProyeksiController extends Controller
      */
     public function actionDelete($tahun, $id_plant)
     {
+        // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh menghapus
+        \common\components\AksesData::pastikanMilik($id_plant);
         DataProyeksi::deleteAll(['tahun' => $tahun, 'id_plant' => $id_plant]);
         return $this->redirect(['index']);
     }

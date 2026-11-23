@@ -1,0 +1,174 @@
+<?php
+
+namespace common\models;
+
+use Yii;
+use yii\base\Model;
+
+/**
+ * SPBE A.5 — form permintaan tautan reset kata sandi.
+ * Menerima email ATAU username; selalu merespons generik (tidak
+ * membocorkan keberadaan akun).
+ */
+class PasswordResetRequestForm extends Model
+{
+    public $identity;
+
+    /**
+     * @var User|null user yang cocok (internal)
+     */
+    private $_user;
+
+    public function attributeLabels()
+    {
+        return [
+            'identity' => 'Email atau Username',
+        ];
+    }
+
+    public function rules()
+    {
+        return [
+            ['identity', 'trim'],
+            ['identity', 'required', 'message' => 'Email atau username wajib diisi.'],
+            ['identity', 'validateIdentity'],
+        ];
+    }
+
+    /**
+     * Cari user by email ATAU username (status aktif), plus throttle:
+     * - per session: maks 3 permintaan per 60 menit;
+     * - per akun: bila token masih ada dan dibuat < 20 menit lalu, jangan kirim ulang.
+     */
+    public function validateIdentity($attribute, $params)
+    {
+        $identity = trim($this->identity);
+        $user = User::find()
+            ->andWhere(['status' => User::STATUS_ACTIVE])
+            ->andWhere(['or', ['email' => $identity], ['username' => $identity]])
+            ->one();
+
+        // throttle per session
+        $now = time();
+        $requests = Yii::$app->session->get('reset_request_attempts', []);
+        $requests = array_values(array_filter($requests, static function ($t) use ($now) {
+            return ($now - $t) < 3600;
+        }));
+        if (count($requests) >= 3) {
+            $this->addError($attribute, 'Terlalu banyak permintaan. Silakan coba lagi nanti.');
+            return;
+        }
+
+        $this->_user = $user;
+
+        if ($user === null) {
+            // tetap sukses secara UX; catat permintaan generik
+            $requests[] = $now;
+            Yii::$app->session->set('reset_request_attempts', $requests);
+            Yii::$app->session->set('reset_request', ['identity' => $identity, 'time' => $now]);
+            return;
+        }
+
+        // throttle per akun: token masih hangat
+        if (!empty($user->password_reset_token)
+            && !empty($user->password_reset_token_created_at)
+            && ($now - (int) $user->password_reset_token_created_at) < 1200) {
+            // jangan kirim ulang; tetap pesan generik
+            return;
+        }
+
+        $requests[] = $now;
+        Yii::$app->session->set('reset_request_attempts', $requests);
+        Yii::$app->session->set('reset_request', ['identity' => $identity, 'time' => $now]);
+    }
+
+    /**
+     * Proses permintaan: buat token, kirim email (atau tulis ke file transport).
+     * Selalu mengembalikan true agar UI generik; pencatatan via log.
+     */
+    public function processRequest()
+    {
+        $user = $this->_user;
+        if ($user === null) {
+            return true;
+        }
+        if (!empty($user->password_reset_token)
+            && !empty($user->password_reset_token_created_at)
+            && (time() - (int) $user->password_reset_token_created_at) < 1200) {
+            return true; // throttled per akun
+        }
+
+        if (empty($user->email)) {
+            Yii::warning("Permintaan reset untuk akun {$user->username} tanpa email — tidak dikirim.", __METHOD__);
+            return true;
+        }
+
+        $token = Yii::$app->security->generateRandomString() . '_' . time();
+        $user->password_reset_token = $token;
+        $user->password_reset_token_created_at = time();
+        if (!$user->save(false, ['password_reset_token', 'password_reset_token_created_at'])) {
+            Yii::error("Gagal menyimpan token reset untuk {$user->username}.", __METHOD__);
+            return true;
+        }
+
+        $url = Yii::$app->urlManager->createAbsoluteUrl(['/site/reset-password', 'token' => $token]);
+
+        $mailer = Yii::$app->mailer;
+        $smtp = Yii::$app->params['smtp'] ?? [];
+        if (!empty($smtp['host'])) {
+            $mailer->setTransport([
+                'class' => 'Swift_SmtpTransport',
+                'host' => $smtp['host'],
+                'port' => (int) ($smtp['port'] ?? 587),
+                'encryption' => $smtp['encryption'] ?? 'tls',
+                'username' => $smtp['username'] ?? '',
+                'password' => $smtp['password'] ?? '',
+            ]);
+            $mailer->useFileTransport = false;
+        }
+
+        $fromEmail = $smtp['from_email'] ?? 'no-reply@localhost';
+        $fromName = $smtp['from_name'] ?? 'SIJAGUNG';
+
+        $message = $mailer->compose()
+            ->setFrom([$fromEmail => $fromName])
+            ->setTo($user->email)
+            ->setSubject('Reset Kata Sandi - SIJAGUNG')
+            ->setTextBody("Klik tautan berikut (berlaku 1 jam):\n{$url}\n\nJika bukan Anda, abaikan email ini.");
+
+        try {
+            if (!$message->send()) {
+                Yii::error("Gagal mengirim email reset ke {$user->email}.", __METHOD__);
+            }
+        } catch (\Throwable $e) {
+            Yii::error('Gagal mengirim email reset: ' . $e->getMessage(), __METHOD__);
+        }
+
+        return true;
+    }
+
+    /**
+     * Helper VERIFIKASI (mode file transport): baca email terbaru di
+     * runtime/mail dan ekstrak URL reset.
+     */
+    public static function extractLastResetLink($appName)
+    {
+        $dir = Yii::getAlias('@runtime/mail');
+        $files = glob($dir . '/*.eml');
+        if (!$files) {
+            return null;
+        }
+        $file = end($files);
+        $content = @file_get_contents($file);
+        if ($content === false) {
+            return null;
+        }
+        // file transport memakai quoted-printable
+        $content = quoted_printable_decode($content);
+        if (preg_match('/https?:\/\/[^\s"<>]+site%2Freset-password[^\s"<>]*/i', $content, $m)
+            || preg_match('/https?:\/\/[^\s"<>]+site\/reset-password[^\s"<>]*/i', $content, $m)) {
+            return htmlspecialchars_decode($m[0], ENT_QUOTES);
+        }
+        return null;
+    }
+}

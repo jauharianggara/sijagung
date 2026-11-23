@@ -49,8 +49,14 @@ $this->registerJs('
 
     <?= $form->field($model, 'isi')->textarea(['rows' => 6]) ?>
 
-    <?= $form->field($model, 'file_upload')->fileInput(['maxlength' => true]) ?>
+    <?php 
+    /**
+    echo $form->field($model, 'file_upload')->fileInput(['maxlength' => true]);
 
-    <?= $form->field($model, 'image_upload')->fileInput(['maxlength' => true]) ?>
 
+    echo $form->field($model, 'image_upload')->fileInput(['maxlength' => true]);
+     */
+    ?>
+
+    <?= $form->field($model, 'url_download')->textInput(['maxlength' => true]) ?>
 

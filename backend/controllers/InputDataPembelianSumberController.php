@@ -116,6 +116,9 @@ class InputDataPembelianSumberController extends Controller
     protected function findModel($id)
     {
         if (($model = InputDataPembelianSumber::findOne($id)) !== null) {
+            // SPBE C.4 — ikut kepemilikan data pembelian induknya
+            $pembelian = $model->inputDataPembelian;
+            \common\components\AksesData::pastikanMilik($pembelian ? $pembelian->id_plant : $model->userAdd);
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

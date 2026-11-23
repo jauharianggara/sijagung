@@ -149,9 +149,13 @@ class InputDataPembelianController extends Controller
      */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+        $model = $this->findModel($id);
+        // UAT N2 — plant hanya boleh melihat detail pembelian miliknya sendiri
+        if (\Yii::$app->authManager->getAssignment('plant', \Yii::$app->user->id)
+            && (int) $model->id_plant !== (int) \Yii::$app->user->id) {
+            throw new \yii\web\ForbiddenHttpException('Anda tidak memiliki izin untuk mengakses halaman ini.');
+        }
+        return $this->render('view', ['model' => $model]);
     }
 
     /**
@@ -161,6 +165,13 @@ class InputDataPembelianController extends Controller
      */
     public function actionCreate()
     {
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_pembelian)
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_pembelian === 1) {
+            Yii::$app->session->setFlash('danger', 'Input data pembelian sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         if (\Yii::$app->authManager->getAssignment('plant', \Yii::$app->user->id)) {
             // jika belum update data profile plant, maka masuk ke halaman info
             if (strtotime(\Yii::$app->user->identity->plant->dateEdit) < strtotime('2022-04-01')) {
@@ -243,6 +254,13 @@ class InputDataPembelianController extends Controller
      */
     public function actionUpdate($id)
     {
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_pembelian)
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_pembelian === 1) {
+            Yii::$app->session->setFlash('danger', 'Perubahan data pembelian sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         $model = $this->findModel($id);
         $model->scenario = $model::SCENARIO_UPDATE;
 
@@ -567,6 +585,8 @@ class InputDataPembelianController extends Controller
     protected function findModel($id)
     {
         if (($model = InputDataPembelian::findOne($id)) !== null) {
+            // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh mengakses
+            \common\components\AksesData::pastikanMilik($model->id_plant);
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

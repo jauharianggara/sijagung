@@ -173,22 +173,28 @@ $this->title = 'SIJAGUNG 2.0';
                                         <div class="col-xs-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
                                             <img class="img-responsive"
                                                 src="<?= \yii\helpers\Url::base(true) . $item->imageUpload ?>" alt="" ">
-                                                          </div>
-                                                        </div>
+                                                                          </div>
+                                                                        </div>
 
-                                                        <?php
-                                                        if ($item->fileUpload != '') {
-                                                            ?>
-                                                                                  <div class=" row" style="margin:10px">
-                                                <div class="col-xs-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
-                                                    <a href="<?= \yii\helpers\Url::base(true) . $item->fileUpload ?>"
-                                                        alt="" " class=" btn btn-primary"><i
-                                                            class="glyphicon glyphicon-download"></i> Download File</a>
-                                                </div>
-                                            </div>
+                                                                        <?php
+                                                                        if ($item->url_download != '') {
+                                                                            echo "<a href='" . $item->url_download . "' class='btn btn-primary'><i class='glyphicon glyphicon-download'></i>Download File</a>";
+                                                                        }
+                                                                        if ($item->fileUpload != '') {
+                                                                            ?>
+                                                                                            <!--
+                                                                                  <div class=" row"
+                                            style="margin:10px">
+                                        <div class="col-xs-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
+                                            <a href="<?= \yii\helpers\Url::base(true) . $item->fileUpload ?>"
+                                                alt="" " class=" btn btn-primary"><i
+                                                    class="glyphicon glyphicon-download"></i> Download File</a>
+                                        </div>
+                                    </div>
+                                    -->
                                             <?php
-                                                        }
-                                                        ?>
+                                                                        }
+                                                                        ?>
 
 
 

@@ -11,12 +11,15 @@ use backend\models\User;
 /* @var $model backend\models\ProvinsiGabungan */
 /* @var $form yii\widgets\ActiveForm */
 
-$this->registerJsFile("@web/plugins/datepicker/bootstrap-datepicker.js", [
-	'depends' => [\yii\web\JqueryAsset::className()]]
+$this->registerJsFile(
+	"@web/plugins/datepicker/bootstrap-datepicker.js",
+	[
+		'depends' => [\yii\web\JqueryAsset::className()]
+	]
 );
 
-$this->registerCssFile("@web/plugins/datepicker/datepicker3.css",[
-    'depends' => [BootstrapAsset::className()],
+$this->registerCssFile("@web/plugins/datepicker/datepicker3.css", [
+	'depends' => [BootstrapAsset::className()],
 ]);
 
 $this->registerJs('
@@ -45,6 +48,14 @@ $this->registerJs('
 ');
 ?>
 
-    <?= $form->field($model, 'nama')->textInput(['maxlength' => true]) ?>
-
-
+<?= $form->field($model, 'nama')->textInput(['maxlength' => true]) ?>
+<?php
+$dataPulau = ArrayHelper::map(\backend\models\Pulau::find()->select(['id', 'nama'])->orderBy('nama')->asArray()->all(), 'id', 'nama');
+echo $form->field($model, 'id_pulau')->dropDownList(
+	$dataPulau,
+	[
+		'id' => 'id_pulau',
+		'prompt' => '-- Pilih Pulau--'
+	]
+);
+?>

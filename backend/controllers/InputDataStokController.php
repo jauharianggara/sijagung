@@ -165,6 +165,13 @@ class InputDataStokController extends Controller
      */
     public function actionCreate()
     {
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_stok)
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_stok === 1) {
+            Yii::$app->session->setFlash('danger', 'Input data stok sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         if (\Yii::$app->authManager->getAssignment('plant', \Yii::$app->user->id)) {
             // jika belum update data profile plant, maka masuk ke halaman info
             if (strtotime(\Yii::$app->user->identity->plant->dateEdit) < strtotime('2022-04-01')) {
@@ -220,6 +227,13 @@ class InputDataStokController extends Controller
      */
     public function actionUpdate($id)
     {
+        // UAT N3 — enforcement Kunci Entry (setting.lock_data_stok)
+        $kunci = \backend\models\Setting::find()->one();
+        if ($kunci && (int) $kunci->lock_data_stok === 1) {
+            Yii::$app->session->setFlash('danger', 'Perubahan data stok sedang dikunci oleh admin. Hubungi administrator.');
+            return $this->redirect(['index']);
+        }
+
         $model = $this->findModel($id);
         $model->scenario = $model::SCENARIO_UPDATE;
 
@@ -428,6 +442,8 @@ class InputDataStokController extends Controller
     protected function findModel($id)
     {
         if (($model = InputDataStok::findOne($id)) !== null) {
+            // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh mengakses
+            \common\components\AksesData::pastikanMilik($model->id_plant);
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

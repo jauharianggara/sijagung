@@ -68,34 +68,50 @@ class AdminKotaKabupatenController extends Controller
     {
         $model = new AdminKotaKabupaten();
 
-        if ($model->load(Yii::$app->request->post()) && $model->save()) {
-          $user = User::find()->where(['email'=>$model->email])->one();
-          if($user == null){
-              $user  = new User();
-              $user->username = $model->username;
-              $user->nama = $model->nama;
-              $user->setPassword('1234567');
-              $user->email = $model->email;
-              $user->status = 10;
+        $post = Yii::$app->request->post();
+        $password = (string) (isset($post['password']) ? $post['password'] : '');
+        $konfirmasi = (string) (isset($post['password_confirm']) ? $post['password_confirm'] : '');
 
-              if($user->save()){
-                $model->id_user =$user->id;
-                $model->save();
-                $authAssignment = new AuthAssignment();
-                $authAssignment->item_name='adminkotakabupaten';
-                $authAssignment->user_id=$user->id;
-                $date = date_create();
-                $authAssignment->created_at=date_timestamp_get($date);
-                if(!$authAssignment->save()){
-              }
+        if ($model->load($post)) {
+            // SPBE A.3 — sandi awal dari form (widget PasswordField), divalidasi sebelum create
+            $errorSandi = \common\components\PasswordPolicy::validateSandi($password);
+            if ($errorSandi === null && $password !== $konfirmasi) {
+                $errorSandi = 'Konfirmasi password tidak sama dengan password.';
             }
-          }
-          return $this->redirect(['index']);
-        } else {
-            return $this->render('create', [
-                'model' => $model,
-            ]);
+            if ($errorSandi !== null) {
+                $model->addError('password', $errorSandi);
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+            // UAT N5 — User wajib dibuat SEBELUM admin_kota_kabupaten (FK id_user), bukan sesudah,
+            // agar INSERT admin_kota_kabupaten tidak gagal 1452 dengan id_user kosong.
+            $user = User::find()->where(['email' => $model->email])->one();
+            if ($user == null) {
+                $user = new User();
+                $user->username = $model->username;
+                $user->nama = $model->nama;
+                $user->setPassword($password);
+                $user->email = $model->email;
+                $user->status = 10;
+                if (!$user->save()) {
+                    $model->addError('username', 'Gagal membuat akun user terkait.');
+                    return $this->render('create', ['model' => $model]);
+                }
+            }
+            $model->id_user = $user->id;
+            if ($model->save()) {
+                $authAssignment = new AuthAssignment();
+                $authAssignment->item_name = 'adminkotakabupaten';
+                $authAssignment->user_id = (string) $user->id;
+                $authAssignment->created_at = time();
+                $authAssignment->save();
+                return $this->redirect(['index']);
+            }
         }
+        return $this->render('create', [
+            'model' => $model,
+        ]);
     }
 
     /**
@@ -140,6 +156,8 @@ class AdminKotaKabupatenController extends Controller
     protected function findModel($id)
     {
         if (($model = AdminKotaKabupaten::findOne($id)) !== null) {
+            // SPBE C.4 — hanya pemilik akun admin kota/kabupaten (atau admin pusat) yang boleh mengakses
+            \common\components\AksesData::pastikanMilik($model->id_user);
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

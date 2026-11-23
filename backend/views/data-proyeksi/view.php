@@ -3,6 +3,7 @@
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 use hscstudio\mimin\components\Mimin;
+
 $formatter = \Yii::$app->formatter;
 
 /* @var $this yii\web\View */
@@ -21,55 +22,58 @@ $this->params['breadcrumbs'][] = $model->id;
                 </div><!-- card-header -->
 
                 <div class="card-body">
-                    <?= DetailView::widget([
+                    <?php
+                    if ($model) {
+                        echo DetailView::widget([
                             'model' => $model,
                             'attributes' => [
-                                  'tahun',
-                                  'plant.nama',
+                                'tahun',
+                                'plant.nama',
                             ]
-                    ]) ?>
-
-                    <div class="table-responsive">
-                      <table class="table table-bordered" id="data-proyeksi">
-                        <thead>
-                          <tr>
-                           <th class="text-center">No.</th>
-                           <th class="text-center">Bulan</th>
-                           <th class="text-center">Volume Kebutuhan (Kg)</th>
-                           <th class="text-center">Kadar Air(%)</th>
-                           <th class="text-center">Volume 14% (Kg)</th>
-                           <th class="text-center">Volume 15% (Kg)</th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-                          <?php
-                            $formatter = \Yii::$app->formatter;
-                            $formatter->locale = 'id-ID';
-                            for ($i = 1; $i <=12 ;$i++) {
-                                $datetime = new DateTime();
-                                $tanggal = $datetime->createFromFormat('d/m/Y', '1/'.$i.'/22');
-                                $monthName = $formatter->asDateTime($tanggal, 'php:F');
-                                $item = $data[$i-1];
+                        ]);
+                    }
                     ?>
-                            <tr>
-                               <td><?= $i?>.</td>
-                               <td><?=$monthName?></td>
-                               <td class="text-right"><?= $formatter->asDecimal($item->volume,2)?></td>
-                               <td class="text-right"><?= $formatter->asDecimal($item->kadar_air_persen,2)?></td>
-                               <td class="text-right"><?= $formatter->asDecimal($item->konversiVolume14,2)?></td>
-                               <td class="text-right"><?= $formatter->asDecimal($item->konversiVolume15,2)?></td>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="data-proyeksi">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">No.</th>
+                                    <th class="text-center">Bulan</th>
+                                    <th class="text-center">Volume Kebutuhan (Kg)</th>
+                                    <th class="text-center">Kadar Air(%)</th>
+                                    <th class="text-center">Volume 14% (Kg)</th>
+                                    <th class="text-center">Volume 15% (Kg)</th>
+                                </tr>
+                            </thead>
 
-                           </tr>
-                    <?php
-                            }
-                          ?>
-                        </tbody>
+                            <tbody>
+                                <?php
+                                $formatter = \Yii::$app->formatter;
+                                $formatter->locale = 'id-ID';
+                                for ($i = 1; $i <= 12; $i++) {
+                                    $datetime = new DateTime();
+                                    $tanggal = $datetime->createFromFormat('d/m/Y', '1/' . $i . '/22');
+                                    $monthName = $formatter->asDateTime($tanggal, 'php:F');
+                                    $item = $data[$i - 1];
+                                    ?>
+                                    <tr>
+                                        <td><?= $i ?>.</td>
+                                        <td><?= $monthName ?></td>
+                                        <td class="text-right"><?= $formatter->asDecimal($item->volume, 2) ?></td>
+                                        <td class="text-right"><?= $formatter->asDecimal($item->kadar_air_persen, 2) ?></td>
+                                        <td class="text-right"><?= $formatter->asDecimal($item->konversiVolume14, 2) ?></td>
+                                        <td class="text-right"><?= $formatter->asDecimal($item->konversiVolume15, 2) ?></td>
 
-                        <tfoot>
+                                    </tr>
+                                    <?php
+                                }
+                                ?>
+                            </tbody>
 
-                        </tfoot>
-                      </table>
+                            <tfoot>
+
+                            </tfoot>
+                        </table>
                     </div>
                 </div><!-- card-body -->
 
@@ -80,9 +84,10 @@ $this->params['breadcrumbs'][] = $model->id;
                         if ((Mimin::checkRoute($this->context->id . '/update'))) {
                             echo Html::a(
                                 '<i class=\'fa fa-edit\'></i> Ubah',
-                                ['update',
-                                  'tahun'=>$model->tahun,
-                                  'id_plant'=>$model->id_plant,
+                                [
+                                    'update',
+                                    'tahun' => $model->tahun,
+                                    'id_plant' => $model->id_plant,
                                 ],
                                 [
                                     'class' => 'btn waves-effect waves-light btn-primary'
@@ -94,9 +99,9 @@ $this->params['breadcrumbs'][] = $model->id;
                             echo Html::a(
                                 '<i class=\'fa fa-trash\'></i> Hapus',
                                 [
-                                  'delete',
-                                  'tahun'=>$model->tahun,
-                                  'id_plant'=>$model->id_plant,
+                                    'delete',
+                                    'tahun' => $model->tahun,
+                                    'id_plant' => $model->id_plant,
                                 ],
                                 [
                                     'class' => 'btn waves-effect waves-light btn-danger',

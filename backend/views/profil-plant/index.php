@@ -43,6 +43,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 <div class="card-body">
                     <div class="table-responsive">
                         <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
+                        <?php $isAdmin = !empty(Yii::$app->authManager->getAssignment('admin', Yii::$app->user->id)); ?>
                         <?= GridView::widget([
                             'dataProvider' => $dataProvider,
                             'filterModel' => $searchModel,
@@ -57,7 +58,12 @@ $this->params['breadcrumbs'][] = $this->title;
                                     ],
                                     'header' => 'Action',
                                     'class' => 'yii\grid\ActionColumn',
-                                    'template' => Mimin::filterActionColumn([
+                                    'template' => Mimin::filterActionColumn($isAdmin ? [
+                                        'view',
+                                        'update',
+                                        'delete',
+                                        'reset-password' => 'reset-password',
+                                    ] : [
                                         'view',
                                         'update',
                                         'delete'
@@ -85,6 +91,19 @@ $this->params['breadcrumbs'][] = $this->title;
                                                     ]
                                                 );
                                             },
+                                        'reset-password' => function ($url, $model) {
+                                                return Html::a(
+                                                    '<span class="fa fa-key"></span> Reset Sandi',
+                                                    ['reset-password', 'id' => $model->id],
+                                                    [
+                                                        'title' => Yii::t('app', 'Reset Password'),
+                                                        'class' => 'btn btn-outline-warning',
+                                                        'data' => [
+                                                            'confirm' => 'Reset password user ' . $model->nama_plant . '?',
+                                                        ],
+                                                    ]
+                                                );
+                                            },
                                         'delete' => function ($url, $model) {
                                                 return Html::a(
                                                     '<span class="fa fa-trash"></span> Hapus',
@@ -100,6 +119,23 @@ $this->params['breadcrumbs'][] = $this->title;
                                                 );
                                             },
                                     ],
+                                ],
+                                [
+                                    'attribute'=>'status',
+                                    'value' => function ($model) {
+                                        if($model->status == 1){
+                                            return "<span class='label label-success'>Aktif</span>";
+                                        }else{
+                                            return "<span class='label label-inverse'>Non Aktif</span>";;
+
+                                        }
+                                    },
+                                    'format'=>'raw',
+                                    'filter' => [
+                                        0=>'Non Aktif',
+                                        1=>'Aktif'
+                                    ],
+
                                 ],
                                 [
                                     'attribute' => 'kode_plant',

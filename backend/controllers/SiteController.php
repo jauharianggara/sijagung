@@ -43,11 +43,11 @@ class SiteController extends Controller
                 'class' => AccessControl::className(),
                 'rules' => [
                     [
-                        'actions' => ['login', 'error', 'awr', 'landing', 'data-pembelian', 'data-stok', 'data-proyeksi', 'data-pembelian-export', 'data-stok-export', 'data-proyeksi-export', 'absen-detail'],
+                        'actions' => ['login', 'error', 'awr', 'landing', 'data-pembelian', 'data-stok', 'data-proyeksi', 'data-pembelian-export', 'data-stok-export', 'data-proyeksi-export', 'absen-detail', 'device-consent', 'consent-cancel', 'forgot-password', 'reset-password'],
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index', 'ubah-password'],
+                        'actions' => ['logout', 'index', 'ubah-password', 'security-alerts'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -87,7 +87,8 @@ class SiteController extends Controller
         $isAdminKotaKabupaten = \Yii::$app->authManager->getAssignment('adminkotakabupaten', \Yii::$app->user->id);
         $isPlant = \Yii::$app->authManager->getAssignment('plant', \Yii::$app->user->id);
         $isAdminAsosiasi = \Yii::$app->authManager->getAssignment('adminasosiasi', \Yii::$app->user->id);
-        if ($isAdmin || $isDirjen || $isAdminProvinsi || $isAdminKotaKabupaten || $isPlant || $isAdminAsosiasi) {
+        $isAsosiasi = \Yii::$app->authManager->getAssignment('asosiasi', \Yii::$app->user->id);
+        if ($isAdmin || $isDirjen || $isAdminProvinsi || $isAdminKotaKabupaten || $isPlant || $isAdminAsosiasi || $isAsosiasi) {
             $dashboard = new Dashboard();
             $dataKonversiVolume14 = $dashboard->getDataKonversiVolume14(Yii::$app->request->queryParams);
             $dataStok = $dashboard->getDataStok(Yii::$app->request->queryParams);
@@ -116,6 +117,10 @@ class SiteController extends Controller
                 ]
             );
         }
+
+        // UAT N1 — role tanpa dashboard khusus tidak boleh mendapat halaman kosong:
+        // arahkan ke halaman bermakna (berita) daripada return null / body kosong.
+        return $this->redirect(['berita/list']);
     }
 
 
@@ -147,15 +152,159 @@ class SiteController extends Controller
         }
 
         $model = new LoginForm();
-        if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
-        } else {
-            $berita = Berita::find()->orderBy(['id' => SORT_DESC])->all();
-            return $this->render('login', [
-                'model' => $model,
-                'berita' => $berita,
-            ]);
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $others = $model->overDeviceLimit();
+            $consent = Yii::$app->session->get('device_consent');
+            $consentValid = is_array($consent)
+                && isset($consent['username'], $consent['expire'])
+                && $consent['username'] === $model->username
+                && $consent['expire'] > time();
+
+            if (!empty($others) && !$consentValid) {
+                // SPBE B.7 — batas perangkat tercapai: minta persetujuan pengguna
+                Yii::$app->session->set('device_consent', [
+                    'username' => $model->username,
+                    'rememberMe' => $model->rememberMe,
+                    'expire' => time() + 300,
+                ]);
+
+                return $this->render('device-consent', [
+                    'devices' => $others,
+                    'model' => $model,
+                ]);
+            }
+
+            if ($model->login()) {
+                Yii::$app->session->remove('device_consent');
+
+                return $this->goBack();
+            }
         }
+        return $this->render('login', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * SPBE A.5 — minta tautan reset kata sandi (guest).
+     */
+    public function actionForgotPassword()
+    {
+        $this->layout = 'blank';
+        if (!Yii::$app->user->isGuest) {
+            return $this->goHome();
+        }
+
+        $model = new \common\models\PasswordResetRequestForm();
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $model->processRequest();
+            Yii::$app->session->setFlash('success', 'Jika akun terdaftar, tautan pemulihan telah dikirim ke email.');
+
+            return $this->refresh();
+        }
+
+        return $this->render('forgot-password', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * SPBE A.5 — form kata sandi baru dari tautan reset (guest).
+     */
+    public function actionResetPassword($token)
+    {
+        $this->layout = 'blank';
+        if (!Yii::$app->user->isGuest) {
+            return $this->goHome();
+        }
+
+        $model = new \common\models\ResetPasswordForm($token);
+        if (!$model->isValid()) {
+            return $this->render('reset-password-expired');
+        }
+
+        if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->reset()) {
+            Yii::$app->session->setFlash('success', 'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru Anda.');
+
+            return $this->redirect(['site/login']);
+        }
+
+        return $this->render('reset-password', [
+            'model' => $model,
+        ]);
+    }
+
+    /**
+     * SPBE B.7 — halaman persetujuan pengakhiran sesi perangkat lain.
+     */
+    public function actionDeviceConsent()
+    {
+        // Layout blank + wrapper terpusat di view (konsisten dgn login/lupa sandi)
+        $this->layout = 'blank';
+        $consent = Yii::$app->session->get('device_consent');
+        if (!is_array($consent) || !isset($consent['username'], $consent['expire']) || $consent['expire'] <= time()) {
+            Yii::$app->session->remove('device_consent');
+
+            return $this->redirect(['site/login']);
+        }
+
+        $user = \common\models\User::findByUsername($consent['username']);
+        if (!$user) {
+            Yii::$app->session->remove('device_consent');
+
+            return $this->redirect(['site/login']);
+        }
+
+        $error = null;
+        if (Yii::$app->request->isPost) {
+            $id = (int) Yii::$app->request->post('end_session');
+            if ($id <= 0 || !\common\components\SessionRegistry::destroyOwned($id, $user->id)) {
+                $error = 'Gagal mengakhiri sesi perangkat yang dipilih. Silakan coba lagi.';
+            } else {
+                Yii::$app->user->login($user, $consent['rememberMe'] ? 3600 * 24 * 7 : 0);
+                // register SETELAH login(): user->login() meregenerasi session id
+                \common\components\SessionRegistry::register($user->id);
+                Yii::$app->session->remove('device_consent');
+
+                return $this->goBack();
+            }
+        }
+
+        return $this->render('device-consent', [
+            'devices' => \common\components\SessionRegistry::others($user->id),
+            'error' => $error,
+        ]);
+    }
+
+    /**
+     * SPBE C.2 — daftar aktivitas keamanan mencurigakan (khusus admin).
+     */
+    public function actionSecurityAlerts()
+    {
+        // guard keras: hanya peran admin
+        if (!Yii::$app->user->can('admin') && !Yii::$app->user->can('superadmin')) {
+            throw new \yii\web\ForbiddenHttpException('Anda tidak memiliki izin untuk mengakses halaman ini.');
+        }
+
+        $alerts = (new \yii\db\Query())
+            ->from('{{%security_alert}}')
+            ->orderBy(['created_at' => SORT_DESC, 'id' => SORT_DESC])
+            ->limit(100)
+            ->all();
+
+        return $this->render('security-alerts', [
+            'alerts' => $alerts,
+        ]);
+    }
+
+    /**
+     * SPBE B.7 — batal dari halaman persetujuan perangkat.
+     */
+    public function actionConsentCancel()
+    {
+        Yii::$app->session->remove('device_consent');
+
+        return $this->redirect(['site/login']);
     }
 
     /**
@@ -383,11 +532,29 @@ class SiteController extends Controller
     {
         $model = \backend\models\User::findOne(\Yii::$app->user->id);
         if ($model->load(Yii::$app->request->post())) {
-            if ($model->validatePassword($model->old_password) == $model->password_hash) {
-                $model->setPassword($model->new_password);
-                $model->save();
+            // Validasi eksplisit (SPBE A.3 pada new_password) sebelum dipakai
+            if (!$model->validate()) {
                 return $this->render('ubah_password_result', [
-                    'hasil' => 'Ubah Password Berhasil.',
+                    'hasil' => 'Ubah Password Gagal: kata sandi baru tidak memenuhi kebijakan (minimal 8 karakter, huruf kecil, huruf kapital, angka, dan simbol).',
+                ]);
+            }
+            if ($model->validatePassword($model->old_password)) {
+                // SPBE A.3 — larang 3 sandi terakhir
+                if (\common\components\PasswordPolicy::cocokRiwayat($model->id, $model->new_password, $model->password_hash)) {
+                    return $this->render('ubah_password_result', [
+                        'hasil' => 'Gagal: kata sandi baru tidak boleh sama dengan 3 kata sandi terakhir Anda.',
+                    ]);
+                }
+                $oldHash = $model->password_hash;
+                $model->setPassword($model->new_password);
+                if ($model->save()) {
+                    \common\components\PasswordPolicy::catatGanti($model->id, $oldHash);
+                    return $this->render('ubah_password_result', [
+                        'hasil' => 'Ubah Password Berhasil.',
+                    ]);
+                }
+                return $this->render('ubah_password_result', [
+                    'hasil' => 'Ubah Password Gagal.',
                 ]);
             } else {
                 return $this->render('ubah_password_result', [

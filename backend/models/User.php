@@ -72,7 +72,20 @@ class User extends ActiveRecord implements IdentityInterface
             ['status', 'default', 'value' => self::STATUS_ACTIVE],
             ['status', 'in', 'range' => [self::STATUS_ACTIVE, self::STATUS_DELETED]],
             [['gambarFile'], 'file'],
-            [['old_password', 'new_password', 'repeat_password'], 'string', 'min' => 6],
+            [['old_password', 'repeat_password'], 'string', 'min' => 6],
+            [['new_password'], 'string', 'min' => 8, 'tooShort' => 'Sandi minimal 8 karakter.'],
+            [['new_password'], 'match', 'pattern' => '/[a-z]/', 'message' => 'Sandi harus mengandung huruf kecil.', 'when' => function ($model) {
+                return !empty($model->new_password);
+            }],
+            [['new_password'], 'match', 'pattern' => '/[A-Z]/', 'message' => 'Sandi harus mengandung huruf kapital.', 'when' => function ($model) {
+                return !empty($model->new_password);
+            }],
+            [['new_password'], 'match', 'pattern' => '/[0-9]/', 'message' => 'Sandi harus mengandung angka.', 'when' => function ($model) {
+                return !empty($model->new_password);
+            }],
+            [['new_password'], 'match', 'pattern' => '/[^a-zA-Z0-9]/', 'message' => 'Sandi harus mengandung simbol.', 'when' => function ($model) {
+                return !empty($model->new_password);
+            }],
             [['repeat_password'], 'compare', 'compareAttribute' => 'new_password'],
             [['old_password', 'new_password', 'repeat_password'], 'required', 'when' => function ($model) {
                 return (!empty($model->new_password));

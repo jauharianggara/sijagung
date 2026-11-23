@@ -9,9 +9,13 @@ use yii\base\Model;
  */
 class LoginForm extends Model
 {
+    const MAX_ATTEMPTS = 5;
+    const LOCK_MINUTES = 15;
+
     public $username;
     public $password;
     public $rememberMe = true;
+    public $recaptchaToken;
 
     private $_user;
 
@@ -28,7 +32,38 @@ class LoginForm extends Model
             ['rememberMe', 'boolean'],
             // password is validated by validatePassword()
             ['password', 'validatePassword'],
+            // reCAPTCHA v3 diverifikasi ke server Google (SPBE A.1)
+            ['recaptchaToken', 'validateRecaptcha', 'skipOnEmpty' => false],
         ];
+    }
+
+    /**
+     * Verifikasi token reCAPTCHA v3 ke server Google (SPBE A.1).
+     *
+     * @param string $attribute
+     * @param array $params
+     */
+    public function validateRecaptcha($attribute, $params)
+    {
+        $token = $this->$attribute ?: (string)Yii::$app->request->post('g-recaptcha-response');
+        if ($token === '') {
+            $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Muat ulang halaman lalu coba lagi.');
+            return;
+        }
+        $secret = Yii::$app->params['recaptchaV3']['secret'] ?? '';
+        $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 5,
+        ]);
+        $body = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode((string)$body, true);
+        if (empty($result['success'])) {
+            $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Coba lagi.');
+        }
     }
 
     /**
@@ -42,8 +77,41 @@ class LoginForm extends Model
     {
         if (!$this->hasErrors()) {
             $user = $this->getUser();
-            if (!$user || !$user->validatePassword($this->password)) {
-                $this->addError($attribute, 'Incorrect username or password.');
+            if (!$user) {
+                $this->addError($attribute, 'Username atau sandi salah.');
+                return;
+            }
+
+            // Cek lockout hanya jika user ada
+            if ($user->locked_until !== null && strtotime($user->locked_until) > time()) {
+                $this->addError($attribute, 'Akun terkunci sampai ' . date('H:i', strtotime($user->locked_until)) . '. Silakan coba lagi setelah itu.');
+                return;
+            }
+
+            if (!$user->validatePassword($this->password)) {
+                $user->failed_attempts = (int) $user->failed_attempts + 1;
+                if ($user->failed_attempts >= self::MAX_ATTEMPTS) {
+                    $user->locked_until = date('Y-m-d H:i:s', time() + self::LOCK_MINUTES * 60);
+                    $user->failed_attempts = 0;
+                    // SPBE C.2 — catat lockout sebagai aktivitas mencurigakan
+                    \common\components\SecurityAlert::record(
+                        'lockout',
+                        $this->username,
+                        '5x gagal, kunci ' . self::LOCK_MINUTES . ' menit'
+                    );
+                    $this->addError($attribute, 'Akun terkunci 15 menit karena terlalu banyak percobaan gagal.');
+                } else {
+                    $this->addError($attribute, 'Username atau sandi salah. Sisa percobaan: ' . (self::MAX_ATTEMPTS - $user->failed_attempts) . '.');
+                }
+                $user->save(false, ['failed_attempts', 'locked_until']);
+                return;
+            }
+
+            // Sandi benar: reset penghitung gagal
+            if ($user->failed_attempts != 0 || $user->locked_until !== null) {
+                $user->failed_attempts = 0;
+                $user->locked_until = null;
+                $user->save(false, ['failed_attempts', 'locked_until']);
             }
         }
     }
@@ -56,10 +124,32 @@ class LoginForm extends Model
     public function login()
     {
         if ($this->validate()) {
-            return Yii::$app->user->login($this->getUser(), $this->rememberMe ? 3600 * 24 * 30 : 0);
+            $ok = Yii::$app->user->login($this->getUser(), $this->rememberMe ? 3600 * 24 * 7 : 0);
+            if ($ok) {
+                // SPBE B.7 — daftarkan sesi perangkat (session id sudah regenerasi)
+                \common\components\SessionRegistry::register($this->getUser()->id);
+            }
+
+            return $ok;
         } else {
             return false;
         }
+    }
+
+    /**
+     * SPBE B.7 — kembalikan daftar sesi perangkat lain bila batas
+     * perangkat tercapai (maks 2); kosong jika masih ada slot.
+     */
+    public function overDeviceLimit(): array
+    {
+        $user = User::findByUsername($this->username);
+        if (!$user) {
+            return [];
+        }
+        \common\components\SessionRegistry::prune($user->id);
+        $others = \common\components\SessionRegistry::others($user->id);
+
+        return count($others) >= \common\components\SessionRegistry::MAX_DEVICES ? $others : [];
     }
 
     /**

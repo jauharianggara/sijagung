@@ -235,7 +235,10 @@ class DataProyeksi extends \yii\db\ActiveRecord
     }
 
     public function getPertumbuhan14(){
-        $pertumbuhan = (($this->total14TahunIni - $this->total14TahunSebelumnya) / $this->total14TahunIni)*100;
+        $pertumbuhan = 0;
+        if($this->total14TahunIni > 0){
+            $pertumbuhan = (($this->total14TahunIni - $this->total14TahunSebelumnya) / $this->total14TahunIni)*100;
+        }
         return $pertumbuhan;
     }
 
@@ -260,7 +263,11 @@ class DataProyeksi extends \yii\db\ActiveRecord
     }
 
     public function getPertumbuhan15(){
-        $pertumbuhan = (($this->total15TahunIni - $this->total15TahunSebelumnya) / $this->total15TahunIni)*100;
+        $pertumbuhan = 0;
+        if( $this->total15TahunIni > 0){
+            $pertumbuhan = (($this->total15TahunIni - $this->total15TahunSebelumnya) / $this->total15TahunIni)*100;
+        }
+
         return $pertumbuhan;
     }
 

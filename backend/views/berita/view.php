@@ -21,14 +21,12 @@ $this->params['breadcrumbs'][] = $model->id;
 
                 <div class="card-body">
                     <?= DetailView::widget([
-                            'model' => $model,
-                            'attributes' => [
-                                            'judul',
-            'isi:ntext',
-            'fileUpload',
-            'imageUpload',
-            'dateAdd',
-            'dateEdit',
+                        'model' => $model,
+                        'attributes' => [
+                            'judul',
+                            'url_download',
+                            'isi:ntext',
+                            
                         ],
                     ]) ?>
                 </div><!-- card-body -->
@@ -36,10 +34,10 @@ $this->params['breadcrumbs'][] = $model->id;
                 <div class="card-footer">
                     <?= Html::a('<i class="fa fa-angle-double-left"></i> Kembali', ['index'], ['class' => 'btn waves-effect waves-light btn-secondary']) ?>
                     <div class="float-right">
-                        <?php                         if ((Mimin::checkRoute($this->context->id . '/update'))) {
+                        <?php if ((Mimin::checkRoute($this->context->id . '/update'))) {
                             echo Html::a(
                                 '<i class=\'fa fa-edit\'></i> Ubah',
-                                ['update','id'=>$model->id],
+                                ['update', 'id' => $model->id],
                                 [
                                     'class' => 'btn waves-effect waves-light btn-primary'
                                 ]
@@ -49,7 +47,7 @@ $this->params['breadcrumbs'][] = $model->id;
                         if ((Mimin::checkRoute($this->context->id . '/delete'))) {
                             echo Html::a(
                                 '<i class=\'fa fa-trash\'></i> Hapus',
-                                ['delete','id'=>$model->id],
+                                ['delete', 'id' => $model->id],
                                 [
                                     'class' => 'btn waves-effect waves-light btn-danger',
                                     'data' => [

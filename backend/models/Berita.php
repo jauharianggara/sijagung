@@ -1,6 +1,7 @@
 <?php
 
 namespace backend\models;
+
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
 use yii\db\Expression;
@@ -20,8 +21,8 @@ use Yii;
  */
 class Berita extends \yii\db\ActiveRecord
 {
-	public $file_upload;
-	public $image_upload;
+    public $file_upload;
+    public $image_upload;
     /**
      * @inheritdoc
      */
@@ -30,22 +31,22 @@ class Berita extends \yii\db\ActiveRecord
         return 'berita';
     }
 
-		public function behaviors()
-		{
-		    return [
-		      [
-		        'class' => BlameableBehavior::className(),
-		        'createdByAttribute' => 'userAdd',
-		        'updatedByAttribute' => 'userEdit',
-		      ],
-		      [
-		        'class' => TimestampBehavior::className(),
-		        'createdAtAttribute' => 'dateAdd',
-		        'updatedAtAttribute' => 'dateEdit',
-		        'value' => new Expression('NOW()'),
-		      ],
-		    ];
-		}
+    public function behaviors()
+    {
+        return [
+            [
+                'class' => BlameableBehavior::className(),
+                'createdByAttribute' => 'userAdd',
+                'updatedByAttribute' => 'userEdit',
+            ],
+            [
+                'class' => TimestampBehavior::className(),
+                'createdAtAttribute' => 'dateAdd',
+                'updatedAtAttribute' => 'dateEdit',
+                'value' => new Expression('NOW()'),
+            ],
+        ];
+    }
 
 
     /**
@@ -54,12 +55,12 @@ class Berita extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['judul', 'isi', 'fileUpload'], 'required'],
+            [['judul', 'isi', 'url_download'], 'required'],
             [['dateAdd', 'dateEdit', 'isi'], 'safe'],
             [['userAdd', 'userEdit'], 'integer'],
-            [['judul', 'fileUpload'], 'string', 'max' => 255],
-						[['file_upload'], 'file'],
-						[['image_upload'], 'file'],
+            [['judul', 'fileUpload','url_download'], 'string', 'max' => 255],
+            [['file_upload'], 'file'],
+            [['image_upload'], 'file'],
         ];
     }
 

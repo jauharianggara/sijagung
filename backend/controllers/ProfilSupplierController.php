@@ -150,6 +150,8 @@ class ProfilSupplierController extends Controller
     protected function findModel($id)
     {
         if (($model = ProfilSupplier::findOne($id)) !== null) {
+            // SPBE C.4 — hanya pemilik data (atau admin/pengawas) yang boleh mengakses
+            \common\components\AksesData::pastikanMilik($model->id_plant);
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');

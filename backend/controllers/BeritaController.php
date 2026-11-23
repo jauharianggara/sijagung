@@ -74,54 +74,54 @@ class BeritaController extends Controller
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return mixed
      */
-     public function actionCreate()
+    public function actionCreate()
     {
         $model = new Berita();
 
-       	if ($model->load(Yii::$app->request->post())) {
-  			  $model->file_upload = UploadedFile::getInstance($model,'file_upload');
-  			  if($model->file_upload){
-  				  $path = Yii::getAlias('@app') .'/web/file/';
-  				  $link = '/file/';
-  				  if(!is_dir($path)):
-  					  mkdir($path, 0777, true);
-  				  endif;
+        if ($model->load(Yii::$app->request->post())) {
+            $model->file_upload = UploadedFile::getInstance($model, 'file_upload');
+            if ($model->file_upload) {
+                $path = Yii::getAlias('@app') . '/web/file/';
+                $link = '/file/';
+                if (!is_dir($path)):
+                    mkdir($path, 0777, true);
+                endif;
 
-  				  if(is_dir($path)):
-  					  $name = 'file_'.rand(1000,9999) . time();
-  					  $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
-  					  $model->fileUpload = $link.$name . '.' . $model->file_upload->extension;
-  				  endif;
-  			  }
+                if (is_dir($path)):
+                    $name = 'file_' . rand(1000, 9999) . time();
+                    $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
+                    $model->fileUpload = $link . $name . '.' . $model->file_upload->extension;
+                endif;
+            }
 
-          $model->image_upload = UploadedFile::getInstance($model,'image_upload');
-          if($model->image_upload){
-  				  $path = Yii::getAlias('@app') .'/web/foto/';
-  				  $link = '/foto/';
-  				  if(!is_dir($path)):
-  					  mkdir($path, 0777, true);
-  				  endif;
+            $model->image_upload = UploadedFile::getInstance($model, 'image_upload');
+            if ($model->image_upload) {
+                $path = Yii::getAlias('@app') . '/web/foto/';
+                $link = '/foto/';
+                if (!is_dir($path)):
+                    mkdir($path, 0777, true);
+                endif;
 
-  				  if(is_dir($path)):
-  					  $name = 'image_'.rand(1000,9999) . time();
-  					  $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
-  					  $model->imageUpload = $link.$name . '.' . $model->file_upload->extension;
-  				  endif;
-  			  }
+                if (is_dir($path)):
+                    $name = 'image_' . rand(1000, 9999) . time();
+                    $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
+                    $model->imageUpload = $link . $name . '.' . $model->file_upload->extension;
+                endif;
+            }
 
 
-			    if($model->save()){
-            return $this->redirect(['view', 'id' => $model->id]);
-          }else{
+            if ($model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('create', [
+                    'model' => $model,
+                ]);
+            }
+
+        } else {
             return $this->render('create', [
                 'model' => $model,
             ]);
-          }
-
-        }else{
-          return $this->render('create', [
-              'model' => $model,
-          ]);
         }
 
 
@@ -133,58 +133,58 @@ class BeritaController extends Controller
      * @param integer $id
      * @return mixed
      */
-        public function actionUpdate($id)
-     {
+    public function actionUpdate($id)
+    {
         $model = $this->findModel($id);
 
         if ($model->load(Yii::$app->request->post())) {
-			      $model->file_upload = UploadedFile::getInstance($model,'file_upload');
-    			  if($model->file_upload){
-    				  $path = Yii::getAlias('@app') .'/web/file/';
-    				  $link = '/file/';
-    				  if(!is_dir($path)):
-    					  mkdir($path, 0777, true);
-    				  endif;
+            $model->file_upload = UploadedFile::getInstance($model, 'file_upload');
+            if ($model->file_upload) {
+                $path = Yii::getAlias('@app') . '/web/file/';
+                $link = '/file/';
+                if (!is_dir($path)):
+                    mkdir($path, 0777, true);
+                endif;
 
-    				  if(is_dir($path)):
-    					  $name = 'file_'.rand(1000,9999) . time();
-    					  $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
-    					  $model->fileUpload = $link.$name . '.' . $model->file_upload->extension;
-      				  endif;
-      			}
+                if (is_dir($path)):
+                    $name = 'file_' . rand(1000, 9999) . time();
+                    $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
+                    $model->fileUpload = $link . $name . '.' . $model->file_upload->extension;
+                endif;
+            }
 
-            $model->image_upload = UploadedFile::getInstance($model,'image_upload');
-    			  if($model->image_upload){
-    				  $path = Yii::getAlias('@app') .'/web/foto/';
-    				  $link = '/foto/';
-    				  if(!is_dir($path)):
-    					  mkdir($path, 0777, true);
-    				  endif;
+            $model->image_upload = UploadedFile::getInstance($model, 'image_upload');
+            if ($model->image_upload) {
+                $path = Yii::getAlias('@app') . '/web/foto/';
+                $link = '/foto/';
+                if (!is_dir($path)):
+                    mkdir($path, 0777, true);
+                endif;
 
-    				  if(is_dir($path)):
-    					  $name = 'image_'.rand(1000,9999) . time();
-    					  $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
-    					  $model->imageUpload = $link.$name . '.' . $model->file_upload->extension;
-      				  endif;
-      			}
+                if (is_dir($path)):
+                    $name = 'image_' . rand(1000, 9999) . time();
+                    $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
+                    $model->imageUpload = $link . $name . '.' . $model->file_upload->extension;
+                endif;
+            }
 
 
-    			    if($model->save()){
+            if ($model->save()) {
                 return $this->redirect(['view', 'id' => $model->id]);
-              }else{
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                ]);
+            }
+
+        } else {
             return $this->render('update', [
                 'model' => $model,
             ]);
-          }
-
-		}else{
-            return $this->render('update', [
-                'model' => $model,
-            ]);
-          }
+        }
 
 
-	}
+    }
 
     /**
      * Deletes an existing Berita model.

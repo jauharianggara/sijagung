@@ -85,3 +85,14 @@ $this->registerJs('
       'prompt'=>'Pilih Provinsi',
     ])->label('Provinsi');
   ?>
+
+<?php if ($model->hasErrors()): ?>
+    <?= $form->errorSummary($model) ?>
+<?php endif; ?>
+<?php if ($model->isNewRecord): ?>
+    <?php // SPBE A.3 — sandi awal via widget PasswordField (generate/salin/meter) ?>
+    <?= \backend\widgets\PasswordField::widget([
+        'name' => 'password',
+        'confirmName' => 'password_confirm',
+    ]) ?>
+<?php endif; ?>
