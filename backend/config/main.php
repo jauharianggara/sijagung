@@ -22,6 +22,7 @@ return [
     'components' => [
         'request' => [
             'csrfParam' => '_csrf-backend',
+            'csrfCookie' => ['httpOnly' => true, 'sameSite' => 'Lax', 'secure' => YII_ENV_PROD],
             'parsers' => [
                 'application/json' => 'yii\web\JsonParser',
             ]
