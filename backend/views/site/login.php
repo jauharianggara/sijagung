@@ -43,7 +43,7 @@ $this->registerCss("
 ");
 $this->registerJsFile('@web/js/password-field.js?v=' . filemtime(Yii::getAlias('@app/web/js/password-field.js')), ['position' => \yii\web\View::POS_END]);
 $this->registerJsFile('https://www.google.com/recaptcha/api.js?render=' . Yii::$app->params['recaptchaV3']['siteKey']);
-$this->registerJs("window.onSubmitLogin = function () { document.getElementById('loginform').submit(); }");
+$this->registerJs("window.onSubmitLogin = function () { document.getElementById('loginform').submit(); };");
 $this->registerJs("(function () { var init = setInterval(function () { var f = document.getElementById('loginform'); if (!f) return; clearInterval(init); f.addEventListener('submit', function (e) { if (this.dataset.rcSent === '1') { e.preventDefault(); return; } this.dataset.rcSent = '1'; }); }, 50); })();");
 ?>
 
