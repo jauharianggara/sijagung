@@ -67,16 +67,17 @@ class SecurityAlert
                 return; // throttle: sudah mengirim untuk jenis ini dalam 5 menit terakhir
             }
 
-            $subj = '[SPORA-SEC] ' . $jenis . ($username !== null ? ' — ' . $username : '');
-            $body = "Alert keamanan SPORA2026\n"
+            $toEmail = Yii::$app->params['adminEmail'] ?? 'jauhari.anggara@gmail.com';
+            $subj = '[SIJAGUNG-SEC] ' . $jenis . ($username !== null ? ' — ' . $username : '');
+            $body = "Alert keamanan SIJAGUNG2026\n"
                 . 'Jenis   : ' . $jenis . "\n"
                 . 'Akun    : ' . ($username !== null ? $username : '-') . "\n"
                 . 'IP      : ' . ($ip !== null ? $ip : '-') . "\n"
                 . 'Detail  : ' . ($detail !== null ? $detail : '-') . "\n"
                 . 'Waktu   : ' . date('Y-m-d H:i:s') . "\n"
-                . "\nDashboard: https://spora.synergyinfinity.id/site/security-alerts\n";
+                . "\nDashboard: https://sijagung.synergyinfinity.id/site/security-alerts\n";
             $msg = 'From: noreply@synergyinfinity.id' . "\r\n"
-                . "To: jauhari.anggara@gmail.com\r\n"
+                . 'To: ' . $toEmail . "\r\n"
                 . 'Subject: =?UTF-8?B?' . base64_encode($subj) . "?=\r\n"
                 . 'Date: ' . date('r') . "\r\n"
                 . "MIME-Version: 1.0\r\n"
@@ -97,9 +98,9 @@ class SecurityAlert
                 return $data;
             };
             $baca();                                              // 220
-            fwrite($fp, "EHLO spora.synergyinfinity.id\r\n"); $baca();
+            fwrite($fp, "EHLO sijagung.synergyinfinity.id\r\n"); $baca();
             fwrite($fp, "MAIL FROM:<noreply@synergyinfinity.id>\r\n"); $baca();
-            fwrite($fp, "RCPT TO:<jauhari.anggara@gmail.com>\r\n"); $baca();
+            fwrite($fp, 'RCPT TO:<' . $toEmail . ">\r\n"); $baca();
             fwrite($fp, "DATA\r\n");
             if (strpos($baca(), '354') === false) { fclose($fp); return; }
             fwrite($fp, $msg . "\r\n.\r\n"); $baca();

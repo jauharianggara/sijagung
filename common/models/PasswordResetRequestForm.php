@@ -55,6 +55,15 @@ class PasswordResetRequestForm extends Model
             return ($now - $t) < 3600;
         }));
         if (count($requests) >= 3) {
+            // SPBE C.2 — catat peringatan throttle lupa sandi sekali per sesi
+            if (!Yii::$app->session->get('reset_throttle_alerted')) {
+                \common\components\SecurityAlert::record(
+                    'throttle_reset',
+                    null,
+                    'Permintaan lupa sandi beruntun melebihi 3x/60 menit dalam satu sesi'
+                );
+                Yii::$app->session->set('reset_throttle_alerted', true);
+            }
             $this->addError($attribute, 'Terlalu banyak permintaan. Silakan coba lagi nanti.');
             return;
         }
