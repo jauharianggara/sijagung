@@ -26,7 +26,7 @@ $this->registerCss("
 
 <div class="sjg-wrap">
     <div class="sjg-card">
-        <a href="javascript:void(0)" class="sjg-logo"><img src="../logo/logo.png" alt="SIJAGUNG 2.0" /><br />SIJAGUNG 2.0</a>
+        <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <h4><i class="glyphicon glyphicon-time"></i> Tautan Kedaluwarsa</h4>
         <p class="lead">Tautan pemulihan kata sandi tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.</p>

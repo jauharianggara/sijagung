@@ -44,7 +44,7 @@ $this->registerCss("
 
         <?= $form->errorSummary($model) ?>
 
-        <a href="javascript:void(0)" class="sjg-logo"><img src="../logo/logo.png" alt="SIJAGUNG 2.0" /><br />SIJAGUNG 2.0</a>
+        <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <p class="lead">Masukkan email atau username Anda. Tautan pemulihan akan dikirim bila akun terdaftar.</p>
 

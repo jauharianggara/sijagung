@@ -34,7 +34,7 @@ $this->registerCss("
 ?>
 <div class="sjg-wrap">
     <div class="sjg-card">
-        <a href="javascript:void(0)" class="sjg-logo"><img src="../logo/logo.png" alt="SIJAGUNG 2.0" /><br />SIJAGUNG 2.0</a>
+        <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <div class="sjg-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="#f39c12"><path d="M12 2L1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg> Batas Perangkat Tercapai</div>
         <p class="sjg-desc">Akun ini sedang aktif di <?= count($devices) ?> perangkat. Pilih perangkat yang akan dikeluarkan untuk melanjutkan masuk:</p>

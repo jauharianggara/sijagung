@@ -54,7 +54,7 @@ $this->registerJs("(function () { var init = setInterval(function () { var f = d
         <?php endif; ?>
         <?php $form = ActiveForm::begin(['id' => 'loginform', 'enableClientValidation' => false, 'options' => ['class' => 'form-horizontal']]); ?>
 
-        <a href="javascript:void(0)" class="sjg-logo"><img src="../logo/logo.png" alt="SIJAGUNG 2.0" /><br />SIJAGUNG 2.0</a>
+        <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <?php $loginErrs = [];
         foreach ($model->getErrors() as $attrMsgs) {

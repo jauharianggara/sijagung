@@ -33,7 +33,7 @@ $this->registerCss("
 
         <?= $form->errorSummary($model) ?>
 
-        <a href="javascript:void(0)" class="sjg-logo"><img src="../logo/logo.png" alt="SIJAGUNG 2.0" /><br />SIJAGUNG 2.0</a>
+        <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <p class="lead">Buat kata sandi baru Anda. Minimal 8 karakter dengan huruf kecil, kapital, angka, dan simbol.</p>
 
