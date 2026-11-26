@@ -221,7 +221,8 @@ public function actionCreate()
     $model->scenario = $model::SCENARIO_UPDATE;
     if ($model->load(Yii::$app->request->post())) {
       if ($model->save()) {
-        ProfilPlantJenisProduksi::deleteAll(['id_profil_plant' => $id]);
+        // SPBE C.4 — gunakan $model->id (milik user), bukan $id dari URL (anti-IDOR)
+        ProfilPlantJenisProduksi::deleteAll(['id_profil_plant' => $model->id]);
         if ($model->jenisPorduksi != null) {
           foreach ($model->jenisPorduksi as $item) {
             $jenisProduksi = new ProfilPlantJenisProduksi();
@@ -329,8 +330,10 @@ public function actionCreate()
    */
   public function actionDelete($id)
   {
-    $this->findModel($id)->delete();
-    ProfilPlantJenisProduksi::deleteAll(['id_profil_plant' => $id]);
+    $model = $this->findModel($id);
+    $targetId = $model->id;
+    $model->delete();
+    ProfilPlantJenisProduksi::deleteAll(['id_profil_plant' => $targetId]);
     return $this->redirect(['index']);
   }
 

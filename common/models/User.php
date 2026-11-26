@@ -74,7 +74,10 @@ class User extends ActiveRecord implements IdentityInterface
 
 	public static function findIdentityByAccessToken($token, $type = null)
     {
-        return static::findOne(['auth_key' => $token]);
+        if ($token === null || $token === '') {
+            return null;
+        }
+        return static::findOne(['auth_key' => $token, 'status' => self::STATUS_ACTIVE]);
     }
 
     /**

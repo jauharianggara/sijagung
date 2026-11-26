@@ -267,7 +267,7 @@ class InputDataPembelianController extends Controller
         if ($model->load(Yii::$app->request->post())) {
             if ($model->save()) {
                 if (is_array($model->sumber)) {
-                    InputDataPembelianSumber::deleteAll(['id_input_data_pembelian' => $id]);
+                    InputDataPembelianSumber::deleteAll(['id_input_data_pembelian' => $model->id]);
                     foreach ($model->sumber as $item) {
                         $sumber = new InputDataPembelianSumber();
                         $sumber->id_input_data_pembelian = $model->id;
@@ -318,9 +318,12 @@ class InputDataPembelianController extends Controller
      */
     public function actionDelete($id)
     {
-        InputDataPembelianSumber::deleteAll(['id_input_data_pembelian' => $id]);
-        InputDataPembelianSupplier::deleteAll(['id_input_data_pembelian' => $id]);
-        $this->findModel($id)->delete();
+        // SPBE C.4 — verifikasi kepemilikan via findModel() SEBELUM hapus relasi anak
+        $model = $this->findModel($id);
+        $targetId = $model->id;
+        InputDataPembelianSumber::deleteAll(['id_input_data_pembelian' => $targetId]);
+        InputDataPembelianSupplier::deleteAll(['id_input_data_pembelian' => $targetId]);
+        $model->delete();
 
         return $this->redirect(['index']);
     }
