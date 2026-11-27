@@ -66,6 +66,8 @@ return [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                     'logVars' => [],
+                    'fileMode' => 0640, // SPBE F.5
+                    'dirMode' => 0750,  // SPBE F.5
                 ],
                 [
                     'class' => 'yii\log\FileTarget',
@@ -77,6 +79,7 @@ return [
                     'maxFileSize' => 10240,
                     'maxLogFiles' => 10,
                     'fileMode' => 0640,
+                    'dirMode' => 0750, // SPBE F.5
                 ],
             ],
         ],

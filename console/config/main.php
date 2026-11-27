@@ -28,6 +28,8 @@ return [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                     'logVars' => [], // SPBE F.3 — konsol tidak mem-dump $_SERVER/$_GET/$_POST/$_SESSION/$_COOKIE
+                    'fileMode' => 0640, // SPBE F.5
+                    'dirMode' => 0750,  // SPBE F.5
                 ],
                 [
                     'class' => 'yii\log\FileTarget',
