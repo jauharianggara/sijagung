@@ -53,3 +53,17 @@ a.desc:after {
 .sort-ordinal a.desc:after {
     content: "\F4BD";
 }
+/* SPBE A.5/C.1 — checkbox native modul mimin (role/permission) selalu terlihat.
+   Tema menyembunyikannya via inline style runtime (opacity 0 + absolute), sehingga
+   di /mimin/role/view checklist permission tampak seperti teks pola. Rule ini
+   menimpanya (stylesheet !important > inline normal). */
+.checkboxPermission {
+  opacity: 1 !important;
+  position: static !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin: 0 5px 0 0 !important;
+  vertical-align: middle !important;
+  accent-color: #2f7fd1;
+  cursor: pointer;
+}
