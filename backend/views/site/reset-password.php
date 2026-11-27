@@ -6,8 +6,10 @@ use yii\bootstrap\ActiveForm;
 /* @var $form yii\bootstrap\ActiveForm */
 /* @var $model \common\models\ResetPasswordForm */
 
-$this->title = 'Kata Sandi Baru - SIJAGUNG 2.0';
+$this->title = 'Atur Kata Sandi Baru - SIJAGUNG 2.0';
 
+// SPBE A.5-fix — pola pesan & layout mengikuti spora (h3 judul, kotak galat berikon,
+// tanpa errorSummary bawaan Yii)
 $this->registerCss("
     html, body { margin: 0 !important; padding: 0 !important; height: 100%; background: #274e13; }
     body { background: url('../images/background/login-register.jpg') center/cover no-repeat fixed; }
@@ -17,6 +19,7 @@ $this->registerCss("
     .sjg-card {width: 440px; background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.32); padding: 34px 42px 26px; text-align: center; }
     .sjg-logo { display: inline-block; text-decoration: none; color: #2f7fd1; font-size: 13px; letter-spacing: 1px; font-weight: 600; }
     .sjg-logo img { width: 88px; margin-bottom: 4px; }
+    .sjg-card h3 { font-size: 16px; color: #333; font-weight: 700; margin: 0 0 8px; }
     .sjg-card p.lead { font-size: 13px; color: #8a939b; margin: 0 0 16px; }
     .sjg-card .form-group { margin-bottom: 16px; text-align: left; }
     .sjg-btn { width: 100%; border: 0; border-radius: 8px; padding: 12px; font-size: 14px; font-weight: 700; letter-spacing: .5px; color: #fff; background: #2f7fd1; cursor: pointer; margin-top: 6px; }
@@ -24,18 +27,30 @@ $this->registerCss("
     .sjg-forgot { margin-top: 14px; }
     .sjg-forgot a { font-size: 13.5px; color: #2f7fd1; text-decoration: none; }
     .sjg-forgot a:hover { text-decoration: underline; }
+    .sjg-warn { background: #d9534f; color: #fff; border-radius: 8px; padding: 11px 14px; font-size: 13.5px; text-align: left; margin: 0 0 16px; white-space: pre-line; }
 ");
 ?>
 
 <div class="sjg-wrap">
     <div class="sjg-card">
-        <?php $form = ActiveForm::begin(['id' => 'resetpasswordform', 'enableClientValidation' => false, 'options' => ['class' => 'form-horizontal']]); ?>
-
-        <?= $form->errorSummary($model) ?>
-
         <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
+        <h3>Atur Kata Sandi Baru</h3>
         <p class="lead">Buat kata sandi baru Anda. Minimal 8 karakter dengan huruf kecil, kapital, angka, dan simbol.</p>
+
+        <?php $form = ActiveForm::begin(['id' => 'resetpasswordform', 'enableClientValidation' => false]); ?>
+
+        <?php $rpErrs = [];
+        foreach ($model->getErrors() as $attrMsgs) {
+            foreach ((array) $attrMsgs as $m) {
+                if ($m !== null && $m !== '' && !in_array($m, $rpErrs, true)) {
+                    $rpErrs[] = $m;
+                }
+            }
+        } ?>
+        <?php if ($rpErrs): ?>
+            <div class="sjg-warn"><i class="fa fa-warning"></i> <?= Html::encode(implode("\n", $rpErrs)) ?></div>
+        <?php endif; ?>
 
         <?= \backend\widgets\PasswordField::widget([
             'name' => 'ResetPasswordForm[password]',
@@ -61,9 +76,10 @@ $this->registerCss("
             'name' => 'reset-password-button',
         ]) ?>
 
+        <?php ActiveForm::end(); ?>
+
         <div class="sjg-forgot">
             <?= Html::a('<i class="fa fa-arrow-left"></i> Kembali ke halaman masuk', ['site/login']) ?>
         </div>
-        <?php ActiveForm::end(); ?>
     </div>
 </div>
