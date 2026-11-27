@@ -48,7 +48,8 @@ class WebUser extends \yii\web\User
                     throw new InvalidValueException("$class::findIdentity() must return an object implementing IdentityInterface.");
                 } elseif (!$identity->validateAuthKey($authKey)) {
                     $ip = Yii::$app->getRequest()->getUserIP();
-                    Yii::warning("Invalid cookie auth key attempted for user '$id' from $ip: $authKey", __METHOD__);
+                    // SPBE F.3 — hanya panjang authKey yang dicatat, tidak nilai mentahnya
+                    Yii::warning("Invalid cookie auth key attempted for user '$id' from $ip (masked, len=" . strlen((string) $authKey) . ")", __METHOD__);
                 } elseif (SessionRegistry::deviceTokenValid($id, $deviceToken)) {
                     return ['identity' => $identity, 'duration' => $duration];
                 }

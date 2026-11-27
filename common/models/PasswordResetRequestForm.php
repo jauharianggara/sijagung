@@ -147,7 +147,7 @@ class PasswordResetRequestForm extends Model
 
         try {
             if (!$message->send()) {
-                Yii::error("Gagal mengirim email reset ke {$user->email}.", __METHOD__);
+                Yii::error("Gagal mengirim email reset untuk akun {$user->username} (email dimasking, id={$user->id}).", __METHOD__); // SPBE F.3
             }
         } catch (\Throwable $e) {
             Yii::error('Gagal mengirim email reset: ' . $e->getMessage(), __METHOD__);
