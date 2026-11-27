@@ -156,7 +156,8 @@ class DataProyeksiController extends Controller
                 $proyeksi->kadar_air_persen = $item['kadar_air_persen'];
 
                 if (!$proyeksi->save()) {
-                    print_r($proyeksi->getErrors());
+                    // SPBE D.2 — pesan kesalahan di form, bukan larik mentah
+                    Yii::$app->session->setFlash('danger', 'Gagal menyimpan data proyeksi bulan ' . $i . ': ' . implode('; ', $proyeksi->getFirstErrors()));
                 }
             }
 
@@ -209,7 +210,8 @@ class DataProyeksiController extends Controller
                 $proyeksi->kadar_air_persen = $item['kadar_air_persen'];
 
                 if (!$proyeksi->save()) {
-                    print_r($proyeksi->getErrors());
+                    // SPBE D.2 — pesan kesalahan di form, bukan larik mentah
+                    Yii::$app->session->setFlash('danger', 'Gagal menyimpan data proyeksi bulan ' . $i . ': ' . implode('; ', $proyeksi->getFirstErrors()));
                 }
             }
 

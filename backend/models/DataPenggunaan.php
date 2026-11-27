@@ -56,6 +56,10 @@ class DataPenggunaan extends Model
 
             [['tahun_awal', 'tahun_akhir', 'bulan_awal', 'bulan_akhir'], 'integer'],
 
+            // SPBE D.1 — rentang nilai input (batch 5 spora 80a57a3)
+            [['bulan_awal', 'bulan_akhir'], 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+            [['tahun_awal', 'tahun_akhir'], 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
+
         ];
 
     }

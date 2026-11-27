@@ -96,6 +96,11 @@ class InputDataPembelian extends \yii\db\ActiveRecord
             [['userAdd', 'userEdit', 'tahun', 'bulan', 'id_plant', 'harga_ka'], 'integer'],
             [['dateAdd', 'dateEdit', 'sumber', 'supplier'], 'safe'],
             [['ka_terima', 'quantity_terima'], 'number', 'numberPattern' => '/^\s*[-+]?[0-9]*[.]?[0-9]+([eE][-+]?[0-9]+)?\s*$/'],
+            // SPBE D.1 — rentang nilai input (batch 5 spora 80a57a3)
+            ['bulan', 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+            ['tahun', 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
+            ['quantity_terima', 'number', 'min' => 0],
+            ['harga_ka', 'integer', 'min' => 0],
             ['agreement', 'boolean'],
             [['harga_terima', 'asal_jagung', 'pemasok'], 'string', 'max' => 255],
             [['bulan', 'quantity_terima', 'tahun', 'harga_ka', 'harga_terima', 'ka_terima', 'pemasok', 'agreement', 'sumber', 'supplier'], 'required', 'on' => self::SCENARIO_CREATE],

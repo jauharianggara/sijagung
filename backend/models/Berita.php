@@ -59,8 +59,15 @@ class Berita extends \yii\db\ActiveRecord
             [['dateAdd', 'dateEdit', 'isi'], 'safe'],
             [['userAdd', 'userEdit'], 'integer'],
             [['judul', 'fileUpload','url_download'], 'string', 'max' => 255],
-            [['file_upload'], 'file'],
-            [['image_upload'], 'file'],
+            // SPBE D.1/D.5 — whitelist unggahan (commit spora 6b506d4): hanya gambar + pdf, maks 2 MB
+            [['file_upload'], 'file', 'extensions' => 'jpg, jpeg, png, webp, pdf', 'checkExtensionByMimeType' => true,
+                'mimeTypes' => 'image/jpeg, image/png, image/webp, application/pdf', 'maxSize' => 2097152,
+                'wrongExtension' => 'Jenis berkas tidak diizinkan. Hanya jpg, jpeg, png, webp, dan pdf.',
+                'wrongMimeType' => 'Tipe berkas tidak diizinkan.', 'tooBig' => 'Ukuran berkas maksimal 2 MB.'],
+            [['image_upload'], 'file', 'extensions' => 'jpg, jpeg, png, webp', 'checkExtensionByMimeType' => true,
+                'mimeTypes' => 'image/jpeg, image/png, image/webp', 'maxSize' => 2097152,
+                'wrongExtension' => 'Jenis gambar tidak diizinkan. Hanya jpg, jpeg, png, dan webp.',
+                'wrongMimeType' => 'Tipe gambar tidak diizinkan.', 'tooBig' => 'Ukuran gambar maksimal 2 MB.'],
         ];
     }
 

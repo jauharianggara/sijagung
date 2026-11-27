@@ -195,7 +195,10 @@ class InputDataPembelianController extends Controller
                             $sumber = new InputDataPembelianSumber();
                             $sumber->id_input_data_pembelian = $model->id;
                             $sumber->id_provinsi = $item;
-                            $sumber->save();
+                            if (!$sumber->save()) {
+                                // SPBE D.2 — simpan dengan pemeriksaan
+                                Yii::$app->session->setFlash('danger', 'Gagal menyimpan data sumber provinsi.');
+                            }
                         }
                     }
 
@@ -204,7 +207,10 @@ class InputDataPembelianController extends Controller
                             $supplier = new InputDataPembelianSupplier();
                             $supplier->id_input_data_pembelian = $model->id;
                             $supplier->id_supplier = $item;
-                            $supplier->save();
+                            if (!$supplier->save()) {
+                                // SPBE D.2 — simpan dengan pemeriksaan
+                                Yii::$app->session->setFlash('danger', 'Gagal menyimpan data pemasok.');
+                            }
                         }
                     }
                     Yii::$app->session->setFlash('success', "Data berhasil ditambah.");
@@ -217,8 +223,6 @@ class InputDataPembelianController extends Controller
                         }
                     }
                     Yii::$app->session->setFlash('danger', "Tidak dapat menambah data.<br>" . $message);
-                    print_r($model->getErrors());
-                    exit();
                     return $this->render('create', [
                         'model' => $model,
                     ]);
@@ -272,7 +276,10 @@ class InputDataPembelianController extends Controller
                         $sumber = new InputDataPembelianSumber();
                         $sumber->id_input_data_pembelian = $model->id;
                         $sumber->id_provinsi = $item;
-                        $sumber->save();
+                        if (!$sumber->save()) {
+                                // SPBE D.2 — simpan dengan pemeriksaan
+                                Yii::$app->session->setFlash('danger', 'Gagal menyimpan data sumber provinsi.');
+                            }
                     }
                 }
 
@@ -281,7 +288,10 @@ class InputDataPembelianController extends Controller
                         $supplier = new InputDataPembelianSupplier();
                         $supplier->id_input_data_pembelian = $model->id;
                         $supplier->id_supplier = $item;
-                        $supplier->save();
+                        if (!$supplier->save()) {
+                                // SPBE D.2 — simpan dengan pemeriksaan
+                                Yii::$app->session->setFlash('danger', 'Gagal menyimpan data pemasok.');
+                            }
                     }
                 }
                 return $this->redirect(['index']);

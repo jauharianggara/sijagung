@@ -179,7 +179,10 @@ public function actionCreate()
         $user->generatePasswordResetToken();
         if ($user->save()) {
           $model->id_user = $user->id;
-          $model->save();
+          // SPBE D.2 — simpan dengan pemeriksaan
+          if (!$model->save()) {
+            Yii::$app->session->setFlash('error', 'Gagal menyimpan profil plant.');
+          }
           $authAssignment = new AuthAssignment();
           $authAssignment->item_name = 'plant';
           $authAssignment->user_id = $user->id;
@@ -189,7 +192,10 @@ public function actionCreate()
             Yii::$app->session->setFlash('error', 'Gagal menyimpan role user.');
           } else {
             $model->kode_plant = $model->id;
-            $model->save();
+            // SPBE D.2 — simpan dengan pemeriksaan
+            if (!$model->save()) {
+              Yii::$app->session->setFlash('error', 'Gagal menyimpan kode plant.');
+            }
           }
         } else {
           Yii::$app->session->setFlash('error', 'Gagal membuat user untuk plant ini.');
@@ -228,7 +234,10 @@ public function actionCreate()
             $jenisProduksi = new ProfilPlantJenisProduksi();
             $jenisProduksi->id_profil_plant = $model->id;
             $jenisProduksi->id_jenis_produksi = $item;
-            $jenisProduksi->save();
+            // SPBE D.2 — simpan dengan pemeriksaan
+            if (!$jenisProduksi->save()) {
+              Yii::$app->session->setFlash('danger', 'Gagal menyimpan jenis produksi.');
+            }
           }
         }
         Yii::$app->session->setFlash('success', 'Update success');

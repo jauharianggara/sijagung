@@ -82,6 +82,10 @@ class InputDataStok extends \yii\db\ActiveRecord
             [['userAdd', 'userEdit','tahun','bulan','id_plant', 'kecukupan_produksi'], 'integer'],
             [['dateAdd', 'dateEdit'], 'safe'],
 						[['jumlah_stok'], 'number', 'numberPattern' => '/^\s*[-+]?[0-9]*[.]?[0-9]+([eE][-+]?[0-9]+)?\s*$/'],
+						// SPBE D.1 — rentang nilai input (batch 5 spora 80a57a3)
+						['bulan', 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+						['tahun', 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
+						['jumlah_stok', 'number', 'min' => 0],
 						['agreement', 'required', 'on' => ['register'], 'message' => 'my test message'],
 						[['bulan', 'jumlah_stok','tahun', 'bulan', 'kecukupan_produksi','agreement'], 'required', 'on' => self::SCENARIO_CREATE],
 						['agreement', 'required', 'on' => self::SCENARIO_CREATE, 'requiredValue' => 1, 'message' => 'Harap checklist persetujuan di atas.']

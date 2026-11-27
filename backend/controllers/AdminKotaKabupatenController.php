@@ -105,7 +105,10 @@ class AdminKotaKabupatenController extends Controller
                 $authAssignment->item_name = 'adminkotakabupaten';
                 $authAssignment->user_id = (string) $user->id;
                 $authAssignment->created_at = time();
-                $authAssignment->save();
+                // SPBE D.2 — simpan dengan pemeriksaan
+                if (!$authAssignment->save()) {
+                    Yii::$app->session->setFlash('danger', 'Gagal menyimpan peran admin kota/kabupaten.');
+                }
                 return $this->redirect(['index']);
             }
         }

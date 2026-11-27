@@ -43,6 +43,10 @@ class DataProyeksi extends \yii\db\ActiveRecord
         return [
             [['id_plant', 'tahun', 'bulan', 'volume', 'idUserAdd', 'idUserEdit'], 'integer'],
             [['kadar_air_persen'], 'number'],
+            // SPBE D.1 — rentang nilai input (batch 5 spora 80a57a3)
+            ['bulan', 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+            ['tahun', 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
+            ['volume', 'number', 'min' => 0],
             [['dateAdd', 'dateEdit'], 'safe'],
             [['idUserAdd'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['idUserAdd' => 'id']],
             [['idUserEdit'], 'exist', 'skipOnError' => true, 'targetClass' => User::className(), 'targetAttribute' => ['idUserEdit' => 'id']],
