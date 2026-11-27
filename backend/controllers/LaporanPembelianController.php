@@ -635,6 +635,7 @@ class LaporanPembelianController extends Controller
     $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
 
     $writer->save('php://output');
+    ExportSanitizer::finishSpreadsheet($spreadsheet, $writer);
 
     exit;
 

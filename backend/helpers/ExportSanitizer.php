@@ -48,6 +48,50 @@ final class ExportSanitizer
         return new Spreadsheet();
     }
 
+    /**
+     * SPBE G.3/G.6/G.7 — Catat audit unduhan XLSX (tanpa nilai sensitif) dan bersihkan
+     * objek PhpSpreadsheet dari memori secara eksplisit sebelum proses diakhiri.
+     *
+     * @param Spreadsheet|null $spreadsheet
+     * @param object|null      $writer
+     */
+    public static function finishSpreadsheet(&$spreadsheet, &$writer = null)
+    {
+        $title = '';
+        $sheets = 0;
+        if ($spreadsheet instanceof Spreadsheet) {
+            try {
+                $title = (string) $spreadsheet->getProperties()->getTitle();
+                $sheets = (int) $spreadsheet->getSheetCount();
+            } catch (\Throwable $e) {
+                // abaikan kegagalan baca metadata
+            }
+            $spreadsheet->disconnectWorksheets();
+        }
+
+        if (class_exists('\common\components\AuditLogger')) {
+            \common\components\AuditLogger::record('export.xlsx', [
+                'title' => $title,
+                'sheets' => $sheets,
+            ], 'info');
+            try {
+                if (class_exists('\Yii') && \Yii::$app && \Yii::$app->has('log', true)) {
+                    \Yii::$app->log->getLogger()->flush(true);
+                }
+            } catch (\Throwable $e) {
+                // abaikan kegagalan flush sebelum exit
+            }
+        }
+
+        $writer = null;
+        $spreadsheet = null;
+        unset($writer, $spreadsheet);
+        gc_collect_cycles();
+        if (function_exists('flush')) {
+            @flush();
+        }
+    }
+
     private static function isAngka($v)
     {
         $ribuan = '\d{1,3}(?:[.,]\d{3})+';   // 1.234 / 1,234 (boleh berulang)

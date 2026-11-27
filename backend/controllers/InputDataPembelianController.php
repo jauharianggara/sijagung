@@ -585,6 +585,7 @@ class InputDataPembelianController extends Controller
         header('Pragma: public'); // HTTP/1.0
         $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
         $writer->save('php://output');
+        ExportSanitizer::finishSpreadsheet($spreadsheet, $writer);
         exit;
     }
 
