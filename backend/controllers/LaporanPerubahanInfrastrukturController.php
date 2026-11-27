@@ -22,7 +22,7 @@ use yii\filters\VerbFilter;
 
 
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use backend\helpers\ExportSanitizer;
 
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 
@@ -304,7 +304,7 @@ class LaporanPerubahanInfrastrukturController extends Controller
 
         ]);
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = ExportSanitizer::newSpreadsheet();
 
         // Set document properties
 

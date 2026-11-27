@@ -8,7 +8,7 @@ use backend\models\ProfilPlantHistorySearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use backend\helpers\ExportSanitizer;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Reader\IReader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -167,7 +167,7 @@ class ProfilPlantHistoryController extends Controller
       **/
       $dataProvider;
 
-      $spreadsheet = new Spreadsheet();
+      $spreadsheet = ExportSanitizer::newSpreadsheet();
       // Set document properties
       $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
          ->setLastModifiedBy("Anggara Jauhari")

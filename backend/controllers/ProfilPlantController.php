@@ -15,7 +15,7 @@ use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
 use hscstudio\mimin\models\AuthAssignment;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use backend\helpers\ExportSanitizer;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Reader\IReader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -357,7 +357,7 @@ public function actionCreate()
     ]);
     $dataProvider;
 
-    $spreadsheet = new Spreadsheet();
+    $spreadsheet = ExportSanitizer::newSpreadsheet();
     // Set document properties
     $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
       ->setLastModifiedBy("Anggara Jauhari")

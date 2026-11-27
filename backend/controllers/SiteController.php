@@ -19,7 +19,7 @@ use backend\models\LandingProyeksi;
 
 use yii\data\SqlDataProvider;
 
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use backend\helpers\ExportSanitizer;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
 use PhpOffice\PhpSpreadsheet\Reader\IReader;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -612,7 +612,7 @@ class SiteController extends Controller
         $tanggalAwal = new \DateTime($searchModel->tahun_awal . "-" . $searchModel->bulan_awal . "-01");
         $tanggalAkhir = new \DateTime($searchModel->tahun_akhir . "-" . $searchModel->bulan_akhir . "-01");
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = ExportSanitizer::newSpreadsheet();
         // Set document properties
         $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
             ->setLastModifiedBy("Anggara Jauhari")
@@ -837,7 +837,7 @@ class SiteController extends Controller
         $tanggalAkhir = new \DateTime($searchModel->tahun_akhir . "-" . $searchModel->bulan_akhir . "-01");
 
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = ExportSanitizer::newSpreadsheet();
         // Set document properties
         $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
             ->setLastModifiedBy("Anggara Jauhari")
@@ -1045,7 +1045,7 @@ class SiteController extends Controller
             $searchModel->tahun = date('Y') + 1;
         }
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = ExportSanitizer::newSpreadsheet();
         // Set document properties
         $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
             ->setLastModifiedBy("Anggara Jauhari")
