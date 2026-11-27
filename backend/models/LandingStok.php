@@ -38,32 +38,23 @@ class LandingStok extends InputDataStok
 
     public $tahun_awal, $tahun_akhir, $bulan_awal, $bulan_akhir, $minggu_awal, $minggu_akhir;
 
-
-
     /**
-
      * @inheritdoc
-
      */
-
     public function rules()
-
     {
-
         return [
-
             [['nama_plant', 'provinsi_plant', 'kota_kabupaten_plant'], 'string', 'max' => 255],
-
             [['id', 'tahun', 'wilayah'], 'integer'],
-
             [['bulan', 'nama_plant', 'provinsi_plant', 'kota_kabupaten_plant'], 'safe'],
-
             [['tahun_awal', 'tahun_akhir', 'bulan_awal', 'bulan_akhir', 'minggu_awal', 'minggu_akhir'], 'integer'],
 
-
-
+            // SPBE D.4 — rentang filter halaman publik (menolak bulan 13 / tahun negatif via GET)
+            [['bulan_awal', 'bulan_akhir'], 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+            [['tahun_awal', 'tahun_akhir'], 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
+            ['bulan', 'integer', 'min' => 1, 'max' => 12, 'tooSmall' => 'Bulan harus 1–12.', 'tooBig' => 'Bulan harus 1–12.'],
+            ['tahun', 'integer', 'min' => 2020, 'max' => 2035, 'tooSmall' => 'Tahun harus 2020–2035.', 'tooBig' => 'Tahun harus 2020–2035.'],
         ];
-
     }
 
 

@@ -573,16 +573,26 @@ class SiteController extends Controller
         $this->layout = 'main-landing';
         $searchModel = new LandingPembelian();
         $searchModel->wilayah = 3;
+        $tanggalDefault = new \DateTime();
+        $tanggalDefault->modify('-3 month');
         if (!$searchModel->load(Yii::$app->request->get())) {
-            $tanggal = new \DateTime();
-            $tanggal->modify('-3 month');
-            $searchModel->bulan_awal = (int) $tanggal->format('m');
-            $searchModel->tahun_awal = (int) $tanggal->format('Y');
-            $searchModel->bulan_akhir = (int) $tanggal->format('m');
-            $searchModel->tahun_akhir = (int) $tanggal->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
+        }
+        // SPBE D.4 — parameter tak valid: kembalikan ke rentang default (jangan render nilai mentah)
+        if (!$searchModel->validate()) {
+            $searchModel->bulan = (int) $tanggalDefault->format('m');
+            $searchModel->tahun = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
         }
         //print_R($searchModel->bulan_awal);
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
 
         return $this->render('data_pembelian', [
             'searchModel' => $searchModel,
@@ -594,21 +604,29 @@ class SiteController extends Controller
     {
         $searchModel = new LandingPembelian();
         $searchModel->wilayah = 3;
+        $tanggalDefault = new \DateTime();
+        $tanggalDefault->modify('-3 month');
         if (!$searchModel->load(Yii::$app->request->get())) {
-            $tanggal = new \DateTime();
-            $tanggal->modify('-3 month');
-
-            $searchModel->bulan_awal = (int) $tanggal->format('m');
-            $searchModel->tahun_awal = (int) $tanggal->format('Y');
-            $searchModel->bulan_akhir = (int) $tanggal->format('m');
-            $searchModel->tahun_akhir = (int) $tanggal->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
         }
-
+        // SPBE D.4 — parameter tak valid: kembalikan ke rentang default
+        if (!$searchModel->validate()) {
+            $searchModel->bulan = (int) $tanggalDefault->format('m');
+            $searchModel->tahun = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
+        }
 
         $formatter = \Yii::$app->formatter;
         $formatter->locale = 'id-ID';
 
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
         $tanggalAwal = new \DateTime($searchModel->tahun_awal . "-" . $searchModel->bulan_awal . "-01");
         $tanggalAkhir = new \DateTime($searchModel->tahun_akhir . "-" . $searchModel->bulan_akhir . "-01");
 
@@ -798,15 +816,25 @@ class SiteController extends Controller
         $this->layout = 'main-landing';
         $searchModel = new LandingStok();
         $searchModel->wilayah = 3;
+        $tanggalDefault = new \DateTime();
+        $tanggalDefault->modify('-3 month');
         if (!$searchModel->load(Yii::$app->request->get())) {
-            $tanggal = new \DateTime();
-            $tanggal->modify('-3 month');
-            $searchModel->bulan_awal = (int) $tanggal->format('m');
-            $searchModel->tahun_awal = (int) $tanggal->format('Y');
-            $searchModel->bulan_akhir = (int) $tanggal->format('m');
-            $searchModel->tahun_akhir = (int) $tanggal->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
         }
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — parameter tak valid: kembalikan ke rentang default
+        if (!$searchModel->validate()) {
+            $searchModel->bulan = (int) $tanggalDefault->format('m');
+            $searchModel->tahun = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
+        }
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
 
         return $this->render('data_stok', [
             'searchModel' => $searchModel,
@@ -818,21 +846,30 @@ class SiteController extends Controller
     {
         $searchModel = new LandingStok();
         $searchModel->wilayah = 3;
+        $tanggalDefault = new \DateTime();
+        $tanggalDefault->modify('-3 month');
         if (!$searchModel->load(Yii::$app->request->get())) {
-            $tanggal = new \DateTime();
-            $tanggal->modify('-3 month');
-
-            $searchModel->bulan_awal = date('m');
-            $searchModel->tahun_awal = date('Y');
-            $searchModel->bulan_akhir = date('m');
-            $searchModel->tahun_akhir = date('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
+        }
+        // SPBE D.4 — parameter tak valid: kembalikan ke rentang default
+        if (!$searchModel->validate()) {
+            $searchModel->bulan = (int) $tanggalDefault->format('m');
+            $searchModel->tahun = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_awal = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_awal = (int) $tanggalDefault->format('Y');
+            $searchModel->bulan_akhir = (int) $tanggalDefault->format('m');
+            $searchModel->tahun_akhir = (int) $tanggalDefault->format('Y');
         }
 
         $formatter = \Yii::$app->formatter;
         $formatter->locale = 'id-ID';
 
 
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
         $tanggalAwal = new \DateTime($searchModel->tahun_awal . "-" . $searchModel->bulan_awal . "-01");
         $tanggalAkhir = new \DateTime($searchModel->tahun_akhir . "-" . $searchModel->bulan_akhir . "-01");
 
@@ -1024,10 +1061,13 @@ class SiteController extends Controller
         $this->layout = 'main-landing';
         $searchModel = new LandingProyeksi();
         $searchModel->wilayah = 3;
-        if (!$searchModel->load(Yii::$app->request->get())) {
+        if (!$searchModel->load(Yii::$app->request->get()) || !$searchModel->validate()) {
+            // SPBE D.4 — parameter tak valid: kembali ke tahun & bulan default
             $searchModel->tahun = date('Y') + 1;
+            $searchModel->bulan = (int) date('n');
         }
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
 
         return $this->render('data_proyeksi', [
             'searchModel' => $searchModel,
@@ -1041,10 +1081,13 @@ class SiteController extends Controller
         $searchModel->wilayah = 3;
         $formatter = \Yii::$app->formatter;
         $formatter->locale = 'id-ID';
-        if (!$searchModel->load(Yii::$app->request->get())) {
+        if (!$searchModel->load(Yii::$app->request->get()) || !$searchModel->validate()) {
+            // SPBE D.4 — parameter tak valid: kembali ke tahun & bulan default
             $searchModel->tahun = date('Y') + 1;
+            $searchModel->bulan = (int) date('n');
         }
-        $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        // SPBE D.4 — search() tanpa parameter GET: gunakan atribut yang sudah diverifikasi/di-reset
+        $dataProvider = $searchModel->search([]);
         $spreadsheet = ExportSanitizer::newSpreadsheet();
         // Set document properties
         $spreadsheet->getProperties()->setCreator("Anggara Jauhari")
