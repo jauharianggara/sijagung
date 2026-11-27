@@ -9,6 +9,7 @@ $params = array_merge(
 
 return [
     'on beforeRequest' => function () {
+        \common\components\AuditLogger::registerGlobalHooks(); // SPBE F.4
         \common\components\PasswordPolicy::enforce();
     },
     'id' => 'SIJAGUNG',
@@ -65,6 +66,17 @@ return [
                     'class' => 'yii\log\FileTarget',
                     'levels' => ['error', 'warning'],
                     'logVars' => [],
+                ],
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    // SPBE F.4 — audit log terpadu (JSON-lines, tanpa rahasia; lihat AuditLogger)
+                    'categories' => ['audit', 'audit.*', 'security.*'],
+                    'logFile' => '@backend/runtime/logs/audit.log',
+                    'logVars' => [],
+                    'maxFileSize' => 10240,
+                    'maxLogFiles' => 10,
+                    'fileMode' => 0640,
                 ],
             ],
         ],

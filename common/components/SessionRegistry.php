@@ -126,6 +126,9 @@ class SessionRegistry
             ->delete('{{%user_device_session}}', ['id' => $row['id']])
             ->execute();
 
+        // SPBE F.4 — audit: satu sesi perangkat dicabut
+        AuditLogger::record('session.revoked', ['target_user_id' => (int) $userId, 'mode' => 'owned', 'count' => 1], 'warning');
+
         return true;
     }
 
@@ -151,6 +154,11 @@ class SessionRegistry
             Yii::$app->db->createCommand()
                 ->delete('{{%user_device_session}}', ['id' => $row['id']])
                 ->execute();
+        }
+
+        if (count($rows) > 0) {
+            // SPBE F.4 — audit: seluruh sesi milik user dicabut
+            AuditLogger::record('session.revoked', ['target_user_id' => (int) $userId, 'mode' => 'all', 'count' => count($rows)], 'warning');
         }
 
         return true;
@@ -210,7 +218,7 @@ class SessionRegistry
         }
 
         // SPBE F.4 — audit: sesi lain dicabut + rotasi ID sesi (alur ganti sandi)
-        \Yii::warning('SPBE-SEC: sesi dicabut & ID sesi dirotasi (user ' . (int) $userId . ', ' . (int) $destroyed . ' sesi lain)', __METHOD__);
+        AuditLogger::record('session.revoked', ['target_user_id' => (int) $userId, 'mode' => 'rotate', 'count' => (int) $destroyed], 'warning');
 
         return $destroyed;
     }

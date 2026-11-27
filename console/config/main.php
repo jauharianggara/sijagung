@@ -29,6 +29,17 @@ return [
                     'levels' => ['error', 'warning'],
                     'logVars' => [], // SPBE F.3 — konsol tidak mem-dump $_SERVER/$_GET/$_POST/$_SESSION/$_COOKIE
                 ],
+                [
+                    'class' => 'yii\log\FileTarget',
+                    'levels' => ['info', 'warning', 'error'],
+                    // SPBE F.4 — audit log terpadu (JSON-lines, tanpa rahasia; lihat AuditLogger)
+                    'categories' => ['audit', 'audit.*', 'security.*'],
+                    'logFile' => '@console/runtime/logs/audit.log',
+                    'logVars' => [],
+                    'maxFileSize' => 10240,
+                    'maxLogFiles' => 10,
+                    'fileMode' => 0640,
+                ],
             ],
         ],
 		'authManager' => [

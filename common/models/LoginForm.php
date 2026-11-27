@@ -51,6 +51,8 @@ class LoginForm extends Model
         $this->_rcVerified = true;
         $token = $this->$attribute ?: (string)Yii::$app->request->post('g-recaptcha-response');
         if ($token === '') {
+            // SPBE F.4 — audit: reCAPTCHA gagal (token kosong)
+            \common\components\AuditLogger::record('auth.recaptcha_failed', ['username' => (string) $this->username], 'warning');
             $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Muat ulang halaman lalu coba lagi.');
             return;
         }
@@ -66,6 +68,8 @@ class LoginForm extends Model
         curl_close($ch);
         $result = json_decode((string)$body, true);
         if (empty($result['success'])) {
+            // SPBE F.4 — audit: reCAPTCHA ditolak Google siteverify
+            \common\components\AuditLogger::record('auth.recaptcha_failed', ['username' => (string) $this->username], 'warning');
             $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Coba lagi.');
         }
     }
@@ -82,12 +86,16 @@ class LoginForm extends Model
         if (!$this->hasErrors()) {
             $user = $this->getUser();
             if (!$user) {
+                // SPBE F.4 — audit: login gagal, username tidak ditemukan
+                \common\components\AuditLogger::record('auth.login_failed', ['username' => (string) $this->username, 'reason' => 'user_not_found'], 'warning');
                 $this->addError($attribute, 'Username atau sandi salah.');
                 return;
             }
 
             // Cek lockout hanya jika user ada
             if ($user->locked_until !== null && strtotime($user->locked_until) > time()) {
+                // SPBE F.4 — audit: login ditolak, akun sedang terkunci
+                \common\components\AuditLogger::record('auth.login_failed', ['username' => (string) $this->username, 'reason' => 'account_locked'], 'warning');
                 $this->addError($attribute, 'Akun terkunci sampai ' . date('H:i', strtotime($user->locked_until)) . '. Silakan coba lagi setelah itu.');
                 return;
             }
@@ -95,6 +103,8 @@ class LoginForm extends Model
             if (!$user->validatePassword($this->password)) {
                 $user->failed_attempts = (int) $user->failed_attempts + 1;
                 if ($user->failed_attempts >= self::MAX_ATTEMPTS) {
+                    // SPBE F.4 — audit: sandi salah ke-5 = pemicu lockout
+                    \common\components\AuditLogger::record('auth.login_failed', ['username' => (string) $this->username, 'reason' => 'wrong_password_lockout', 'attempt' => (int) $user->failed_attempts], 'warning');
                     $user->locked_until = date('Y-m-d H:i:s', time() + self::LOCK_MINUTES * 60);
                     $user->failed_attempts = 0;
                     // SPBE C.2 — catat lockout sebagai aktivitas mencurigakan
@@ -105,6 +115,8 @@ class LoginForm extends Model
                     );
                     $this->addError($attribute, 'Akun terkunci 15 menit karena terlalu banyak percobaan gagal.');
                 } else {
+                    // SPBE F.4 — audit: sandi salah ke-N (1..4; ke-5 = pemicu lockout di atas)
+                    \common\components\AuditLogger::record('auth.login_failed', ['username' => (string) $this->username, 'reason' => 'wrong_password', 'attempt' => (int) $user->failed_attempts], 'warning');
                     $this->addError($attribute, 'Username atau sandi salah. Sisa percobaan: ' . (self::MAX_ATTEMPTS - $user->failed_attempts) . '.');
                 }
                 $user->save(false, ['failed_attempts', 'locked_until']);
@@ -132,6 +144,8 @@ class LoginForm extends Model
             if ($ok) {
                 // SPBE B.7 — daftarkan sesi perangkat (session id sudah regenerasi)
                 \common\components\SessionRegistry::register($this->getUser()->id);
+                // SPBE F.4 — audit: login berhasil
+                \common\components\AuditLogger::record('auth.login_success', ['user_id' => (int) $this->getUser()->id, 'remember_me' => (bool) $this->rememberMe], 'info');
             }
 
             return $ok;

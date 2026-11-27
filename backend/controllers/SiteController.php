@@ -314,6 +314,10 @@ class SiteController extends Controller
      */
     public function actionLogout()
     {
+        // SPBE F.4 — audit: logout (dicatat sebelum sesi dihancurkan)
+        if (!Yii::$app->user->isGuest) {
+            \common\components\AuditLogger::record('auth.logout', ['user_id' => (int) Yii::$app->user->id], 'info');
+        }
         Yii::$app->user->logout();
 
         return $this->goHome();

@@ -19,7 +19,7 @@ class AntiXssValidator extends Validator
         if (XssSanitizer::mengandungSkrip($value)) {
             $this->addError($model, $attribute, $this->message);
             // SPBE F.4 — audit: payload XSS ditolak validator (nama model & field saja)
-            \Yii::warning('SPBE-SEC: payload XSS ditolak validator (' . get_class($model) . '::' . $attribute . ')', __METHOD__);
+            \common\components\AuditLogger::record('validation.xss_blocked', ['model' => get_class($model), 'attribute' => $attribute], 'warning');
         }
     }
 }

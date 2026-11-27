@@ -50,6 +50,8 @@ class WebUser extends \yii\web\User
                     $ip = Yii::$app->getRequest()->getUserIP();
                     // SPBE F.3 — hanya panjang authKey yang dicatat, tidak nilai mentahnya
                     Yii::warning("Invalid cookie auth key attempted for user '$id' from $ip (masked, len=" . strlen((string) $authKey) . ")", __METHOD__);
+                    // SPBE F.4 — audit: kuki auth key tidak sah (tanpa nilai kuki)
+                    AuditLogger::record('session.invalid_cookie_key', ['target_user_id' => $id], 'warning');
                 } elseif (SessionRegistry::deviceTokenValid($id, $deviceToken)) {
                     return ['identity' => $identity, 'duration' => $duration];
                 }
