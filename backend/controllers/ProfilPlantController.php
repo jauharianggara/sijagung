@@ -312,6 +312,7 @@ public function actionCreate()
       } else {
         $oldHash = $user->password_hash;
         $user->setPassword($newPassword);
+        $user->generateAuthKey(); // SPBE E.3 — re-keying auth_key saat reset sandi PIC
         if ($user->save()) {
           \common\components\PasswordPolicy::catatGanti($user->id, $oldHash);
           // Putuskan semua sesi aktif user agar sandi lama tak dipakai lagi

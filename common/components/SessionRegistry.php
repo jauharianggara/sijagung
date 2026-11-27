@@ -157,6 +157,65 @@ class SessionRegistry
     }
 
     /**
+     * SPBE E.3 — akhiri semua sesi user KECUALI sesi saat ini (alur ubah sandi sendiri:
+     * perangkat aktif tetap masuk, perangkat lain dicabut).
+     */
+    public static function destroyOthersForUser($userId)
+    {
+        $currentId = session_id();
+        $query = (new \yii\db\Query())
+            ->select(['id', 'session_id'])
+            ->from('{{%user_device_session}}')
+            ->where(['user_id' => $userId]);
+        if ($currentId !== '') {
+            $query->andWhere(['<>', 'session_id', $currentId]);
+        }
+        $rows = $query->all();
+
+        foreach ($rows as $row) {
+            if (self::isValidSessionId($row['session_id'])) {
+                $file = self::sessionPath($row['session_id']);
+                if ($file !== null && is_file($file)) {
+                    @unlink($file);
+                }
+            }
+            Yii::$app->db->createCommand()
+                ->delete('{{%user_device_session}}', ['id' => $row['id']])
+                ->execute();
+        }
+
+        return count($rows);
+    }
+
+    /**
+     * SPBE E.3 — rotasi ID sesi saat ini + cabut semua sesi lain (alur ubah sandi sendiri).
+     */
+    public static function rotateCurrentAndDestroyOthers($userId)
+    {
+        $oldSessionId = session_id();
+        $destroyed = self::destroyOthersForUser($userId);
+
+        if (Yii::$app->has('session') && Yii::$app->session->getIsActive()) {
+            Yii::$app->session->regenerateID(true);
+            $newSessionId = session_id();
+            if ($oldSessionId !== '' && $newSessionId !== $oldSessionId) {
+                Yii::$app->db->createCommand()
+                    ->delete('{{%user_device_session}}', [
+                        'user_id' => $userId,
+                        'session_id' => $oldSessionId,
+                    ])
+                    ->execute();
+            }
+            self::register($userId);
+        }
+
+        // SPBE F.4 — audit: sesi lain dicabut + rotasi ID sesi (alur ganti sandi)
+        \Yii::warning('SPBE-SEC: sesi dicabut & ID sesi dirotasi (user ' . (int) $userId . ', ' . (int) $destroyed . ' sesi lain)', __METHOD__);
+
+        return $destroyed;
+    }
+
+    /**
      * SPBE B.7 — token perangkat (session id) masih terdaftar untuk user?
      * Dipakai WebUser untuk memvalidasi identity cookie auto-login.
      */

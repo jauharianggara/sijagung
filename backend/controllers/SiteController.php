@@ -547,8 +547,14 @@ class SiteController extends Controller
                 }
                 $oldHash = $model->password_hash;
                 $model->setPassword($model->new_password);
+                $model->generateAuthKey(); // SPBE E.3 — re-keying auth_key saat ubah sandi sendiri
                 if ($model->save()) {
                     \common\components\PasswordPolicy::catatGanti($model->id, $oldHash);
+                    // SPBE E.3 — perangkat aktif tetap masuk, sesi/perangkat lain dicabut
+                    \common\components\SessionRegistry::rotateCurrentAndDestroyOthers($model->id);
+                    // SPBE E.3 — segarkan authKey sesi (Yii2 memvalidasi __authKey tiap request;
+                    // pakai auth_key model yang BARU disimpan, bukan identitas cache awal request)
+                    Yii::$app->session->set(Yii::$app->user->authKeyParam, $model->auth_key);
                     return $this->render('ubah_password_result', [
                         'hasil' => 'Ubah Password Berhasil.',
                     ]);

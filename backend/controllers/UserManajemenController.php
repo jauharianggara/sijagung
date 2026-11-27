@@ -195,6 +195,7 @@ class UserManajemenController extends Controller
             if ($error === null) {
                 $oldHash = $model->password_hash;
                 $model->setPassword($password);
+                $model->generateAuthKey(); // SPBE E.3 — re-keying auth_key saat admin reset sandi
                 if ($model->save(false)) {
                     PasswordPolicy::catatGanti($model->id, $oldHash);
                     // Paksa logout semua sesi user terkait

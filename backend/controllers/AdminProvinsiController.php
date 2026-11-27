@@ -91,6 +91,7 @@ class AdminProvinsiController extends Controller
                 $user->username = $model->username;
                 $user->nama = $model->nama;
                 $user->setPassword($password);
+                $user->generateAuthKey(); // SPBE E.3 — kunci auth_key selalu diisi saat pembuatan akun
                 $user->email = $model->email;
                 $user->status = 10;
                 if (!$user->save()) {

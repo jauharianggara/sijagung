@@ -53,3 +53,25 @@ ssh root@103.167.113.116 "cd /www/wwwroot/sijagung.synergyinfinity.id && tar xzf
 - WAF / modsecurity
 - SSL Labs grade A (config TLS sudah 1.2/1.3 tanpa 3DES)
 - NTP server
+
+---
+
+## SPBE E.3 — Prosedur Rotasi Kunci Kriptografi (KeyManager)
+
+Komponen: `common/components/KeyManager.php` + CLI `console/controllers/KeyController.php`.
+
+| Perintah | Kapan dipakai | Efek |
+|---|---|---|
+| `php yii key/status` | pemantauan rutin (cron harian/mingguan) | panjang kunci + sidik jari SHA-256 + status crypto period 180 hari (peringatan H-14) |
+| `php yii key/rotate-cookie-key --reason=compromised` | **kunci dicurigai bocor** (re-keying) | rotasi `cookieValidationKey` di `backend/config/main-local.php` (atomik; cadangan berkas lama 0600 + metadata sidik jari di `console/runtime/`, tanpa menyimpan nilai kunci) — semua kuki lama otomatis tidak valid, pengguna login ulang |
+| `php yii key/rotate-cookie-key --reason=crypto_period` | crypto period 180 hari habis (key update) | sama dengan di atas |
+| `php yii key/update-expired` | cron berkala | mencari metadata crypto period kedaluwarsa lalu merotasi (siap dijadikan cron harian) |
+| `php yii key/rotate-auth-keys --userId=<id|all>` | `auth_key` user dicurigai bocor | rotasi `auth_key` (+ pencabutan sesi via SessionRegistry) |
+| `php yii key/verify-kdf` | verifikasi alat | uji HKDF-SHA256 (RFC 5869) & PBKDF2-SHA256 (RFC 2898) |
+
+Aturan main:
+1. **Rotasi darurat (compromised)** boleh kapan saja; jalankan `key/status` sesudahnya untuk memastikan sidik jari berganti.
+2. **Crypto period 180 hari**: `key/update-expired` dijadikan cron harian; peringatan muncul H-14.
+3. Semua kunci berada di luar repositori (`main-local.php` & `params-local.php` di-`.gitignore`); nilai kunci TIDAK PERNAH dicetak ke log — hanya sidik jari 12 karakter SHA-256.
+4. Rotasi `auth_key` juga terjadi otomatis di seluruh jalur perubahan kata sandi (5 jalur): ubah sandi sendiri (`/site/ubah-password`), reset oleh admin manajemen user, reset PIC plant, reset dari tautan lupa sandi, dan pembuatan akun (admin provinsi/kota).
+5. Setelah rotasi `cookieValidationKey` di server: reload php-fpm agar config terbaca ulang.
