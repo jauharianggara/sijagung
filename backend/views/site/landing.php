@@ -165,20 +165,32 @@ $this->title = 'SIJAGUNG 2.0';
                                     <!-- /.user-block -->
                                     <div class="row" style="margin:10px">
                                         <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8 col-xl-8">
-                                            <?= \yii\helpers\Html::encode($item->isi) ?>
+                                            <?php
+                                            // SPBE D.5 — isi berita kaya HTML disaring HtmlPurifier (tampil normal, skrip dibuang)
+                                            echo \yii\helpers\HtmlPurifier::process($item->isi, function ($config) {
+                                                $config->set('HTML.Doctype', 'HTML 4.01 Transitional');
+                                                $config->set('HTML.Allowed', 'p,b,strong,i,em,u,s,br,ul,ol,li,a[href|target|rel],img[src|alt|width|height],span,blockquote,h2,h3,h4,table,tr,td,th,thead,tbody,pre,code,sub,sup');
+                                                $config->set('Attr.AllowedFrameTargets', ['_blank']);
+                                            });
+                                            ?>
                                         </div>
                                     </div>
 
                                     <div class="row" style="margin:10px">
                                         <div class="col-xs-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
                                             <img class="img-responsive"
-                                                src="<?= \yii\helpers\Url::base(true) . $item->imageUpload ?>" alt="" ">
-                                                                          </div>
-                                                                        </div>
+                                                src="<?= \yii\helpers\Url::base(true) . \yii\helpers\Html::encode($item->imageUpload) ?>" alt="">
+                                        </div>
+                                    </div>
 
                                                                         <?php
                                                                         if ($item->url_download != '') {
-                                                                            echo "<a href='" . \yii\helpers\Html::encode($item->url_download) . "' class='btn btn-primary'><i class='glyphicon glyphicon-download'></i>Download File</a>";
+                                                                            // SPBE D.5 — tolak skema javascript:/data: pada tautan unduh
+                                                                            $urlDownload = \yii\helpers\Html::encode($item->url_download);
+                                                                            $skemaAman = (bool) preg_match('#^https?://#i', trim($item->url_download));
+                                                                            if ($skemaAman) {
+                                                                                echo "<a href='" . $urlDownload . "' class='btn btn-primary'><i class='glyphicon glyphicon-download'></i>Download File</a>";
+                                                                            }
                                                                         }
                                                                         if ($item->fileUpload != '') {
                                                                             ?>

@@ -64,6 +64,8 @@ class ProfilSupplier extends \yii\db\ActiveRecord
             [['id_plant', 'userAdd', 'userEdit'], 'integer'],
             [['dateAdd', 'dateEdit'], 'safe'],
             [['nama', 'alamat','telepon'], 'string', 'max' => 255],
+            // SPBE D.5/D.6 — tolak tag HTML / skrip pada teks bebas
+            [['nama', 'alamat'], \common\components\AntiXssValidator::class],
             [['id_provinsi'], 'string', 'max' => 2],
             [['id_kota_kabupaten'], 'string', 'max' => 4],
             [['id_kecamatan'], 'string', 'max' => 7],

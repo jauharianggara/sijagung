@@ -59,6 +59,9 @@ class Berita extends \yii\db\ActiveRecord
             [['dateAdd', 'dateEdit', 'isi'], 'safe'],
             [['userAdd', 'userEdit'], 'integer'],
             [['judul', 'fileUpload','url_download'], 'string', 'max' => 255],
+            // SPBE D.5/D.6 — tolak tag HTML / skrip pada judul; url_download hanya http(s)
+            [['judul'], \common\components\AntiXssValidator::class],
+            ['url_download', 'url', 'validSchemes' => ['http', 'https'], 'defaultScheme' => null, 'message' => 'Tautan unduhan harus diawali http:// atau https://.'],
             // SPBE D.1/D.5 — whitelist unggahan (commit spora 6b506d4): hanya gambar + pdf, maks 2 MB
             [['file_upload'], 'file', 'extensions' => 'jpg, jpeg, png, webp, pdf', 'checkExtensionByMimeType' => true,
                 'mimeTypes' => 'image/jpeg, image/png, image/webp, application/pdf', 'maxSize' => 2097152,

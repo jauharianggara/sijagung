@@ -53,6 +53,8 @@ class JenisProduksi extends \yii\db\ActiveRecord
             [['dateAdd', 'dateEdit'], 'safe'],
             [['userAdd', 'userEdit'], 'integer'],
             [['nama'], 'string', 'max' => 255],
+            // SPBE D.5/D.6 — tolak tag HTML / skrip pada teks bebas
+            [['nama'], \common\components\AntiXssValidator::class],
         ];
     }
 
