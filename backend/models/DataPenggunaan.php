@@ -112,7 +112,7 @@ class DataPenggunaan extends Model
 
         $queryStok->joinWith(['plant','plant.provinsi','plant.provinsi.provinsiGabungan','plant.provinsi.pulau']);
 
-        $queryStok->where("(tahun,bulan) >= (" . $this->tahun_awal . "," . $this->bulan_awal . ") AND (tahun,bulan) <= (" . $this->tahun_akhir . "," . $this->bulan_akhir . ") ");
+        $queryStok->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $this->tahun_awal, ':bulanAwal' => (int) $this->bulan_awal, ':tahunAkhir' => (int) $this->tahun_akhir, ':bulanAkhir' => (int) $this->bulan_akhir]); // SPBE D.7 — parameter terikat
 
         $queryStok->andFilterWhere([
 
@@ -144,7 +144,7 @@ class DataPenggunaan extends Model
 
         $queryPembelian->joinWith(['plant','plant.provinsi','plant.provinsi.provinsiGabungan','plant.provinsi.pulau']);
 
-        $queryPembelian->where("(tahun,bulan) >= (" . $this->tahun_awal . "," . $this->bulan_awal . ") AND (tahun,bulan) <= (" . $this->tahun_akhir . "," . $this->bulan_akhir . ") ");
+        $queryPembelian->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $this->tahun_awal, ':bulanAwal' => (int) $this->bulan_awal, ':tahunAkhir' => (int) $this->tahun_akhir, ':bulanAkhir' => (int) $this->bulan_akhir]); // SPBE D.7 — parameter terikat
 
         $queryPembelian->andFilterWhere([
 

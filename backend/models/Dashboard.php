@@ -190,7 +190,7 @@ class Dashboard extends Model
 
 
 
-        $query->where("(tahun,bulan) >= (" . $tahunAwal . "," . $bulanAwal . ") AND (tahun,bulan) <= (" . $tahunAkhir . "," . $bulanAkhir . ") ");
+        $query->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $tahunAwal, ':bulanAwal' => (int) $bulanAwal, ':tahunAkhir' => (int) $tahunAkhir, ':bulanAkhir' => (int) $bulanAkhir]); // SPBE D.7 — parameter terikat
 
         $query->andFilterWhere(['>=', 'tahun', $tahunAwal]);
 
@@ -267,7 +267,7 @@ class Dashboard extends Model
 
 
 
-        $query->where("(tahun,bulan) >= (" . $tahunAwal . "," . $bulanAwal . ") AND (tahun,bulan) <= (" . $tahunAkhir . "," . $bulanAkhir . ") ");
+        $query->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $tahunAwal, ':bulanAwal' => (int) $bulanAwal, ':tahunAkhir' => (int) $tahunAkhir, ':bulanAkhir' => (int) $bulanAkhir]); // SPBE D.7 — parameter terikat
 
         $query->andFilterWhere(['>=', 'tahun', $tahunAwal]);
 
@@ -360,7 +360,7 @@ class Dashboard extends Model
 
 
 
-        $query->where("(tahun,bulan) >= (" . $tahunAwal . "," . $bulanAwal . ") AND (tahun,bulan) <= (" . $tahunAkhir . "," . $bulanAkhir . ") ");
+        $query->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $tahunAwal, ':bulanAwal' => (int) $bulanAwal, ':tahunAkhir' => (int) $tahunAkhir, ':bulanAkhir' => (int) $bulanAkhir]); // SPBE D.7 — parameter terikat
 
         $query->andFilterWhere(['>=', 'tahun', $tahunAwal]);
 
@@ -439,7 +439,7 @@ class Dashboard extends Model
 
 
 
-        $query->where("(tahun,bulan) >= (" . $tahunAwal . "," . $bulanAwal . ") AND (tahun,bulan) <= (" . $tahunAkhir . "," . $bulanAkhir . ") ");
+        $query->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $tahunAwal, ':bulanAwal' => (int) $bulanAwal, ':tahunAkhir' => (int) $tahunAkhir, ':bulanAkhir' => (int) $bulanAkhir]); // SPBE D.7 — parameter terikat
 
         $query->andFilterWhere(['>=', 'tahun', $tahunAwal]);
 
@@ -1040,7 +1040,7 @@ class Dashboard extends Model
 
 
 
-        $query->where("(tahun,bulan) >= (" . $tahunAwal . "," . $bulanAwal . ") AND (tahun,bulan) <= (" . $tahunAkhir . "," . $bulanAkhir . ") ");
+        $query->where("(tahun,bulan) >= (:tahunAwal,:bulanAwal) AND (tahun,bulan) <= (:tahunAkhir,:bulanAkhir) ", [':tahunAwal' => (int) $tahunAwal, ':bulanAwal' => (int) $bulanAwal, ':tahunAkhir' => (int) $tahunAkhir, ':bulanAkhir' => (int) $bulanAkhir]); // SPBE D.7 — parameter terikat
 
         $query->andFilterWhere(['>=', 'tahun', $tahunAwal]);
 
