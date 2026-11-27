@@ -28,6 +28,33 @@ $this->registerCss("
     .sjg-forgot a { font-size: 13.5px; color: #2f7fd1; text-decoration: none; }
     .sjg-forgot a:hover { text-decoration: underline; }
     .sjg-warn { background: #d9534f; color: #fff; border-radius: 8px; padding: 11px 14px; font-size: 13.5px; text-align: left; margin: 0 0 16px; white-space: pre-line; }
+    /* SPBE A.5-fix — blank layout sijagung tidak memuat CSS Bootstrap; gayakan input
+       widget PasswordField agar setara gaya halaman lain (sebelumnya default browser) */
+    .sjg-card .pwf-group { margin-bottom: 16px; }
+    .sjg-card .pwf-group .form-control,
+    .sjg-card .pwf-group input[type='password'],
+    .sjg-card .pwf-group input[type='text'] {
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 11px 12px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: #333;
+        background: #fff;
+        border: 1px solid #d5d9dd;
+        border-right: 0;
+        border-radius: 8px 0 0 8px;
+        box-shadow: none;
+    }
+    .sjg-card .pwf-group .form-control:focus,
+    .sjg-card .pwf-group input[type='password']:focus,
+    .sjg-card .pwf-group input[type='text']:focus {
+        border-color: #2f7fd1;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(47,127,209,.12);
+    }
+    .sjg-card .pw-checklist { font-size: 13px; color: #555; }
 ");
 ?>
 
@@ -57,7 +84,6 @@ $this->registerCss("
             'label' => 'Kata Sandi Baru',
             'confirmName' => 'ResetPasswordForm[password_confirm]',
             'confirmLabel' => 'Ulangi Kata Sandi Baru',
-            'hint' => 'Minimal 8 karakter dengan huruf kecil, huruf kapital, angka, dan simbol.',
             'options' => [
                 'id' => 'resetpasswordform-password',
                 'required' => true,
