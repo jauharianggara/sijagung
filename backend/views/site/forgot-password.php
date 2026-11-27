@@ -46,7 +46,7 @@ $this->registerCss("
         <a href="javascript:void(0)" class="sjg-logo"><?= Html::img('@web/logo/logo.png', ['alt' => 'SIJAGUNG 2.0']) ?><br />SIJAGUNG 2.0</a>
 
         <h3>Lupa Kata Sandi</h3>
-        <p class="lead">Masukkan email atau username Anda. Tautan pemulihan akan dikirim bila akun terdaftar.</p>
+        <p class="lead">Masukkan email atau username Anda. Tautan pemulihan akan dikirim ke email (berlaku 1 jam).</p>
 
         <?php if (Yii::$app->session->hasFlash('success')): ?>
             <div class="sjg-ok"><i class="fa fa-check"></i> <?= Html::encode(Yii::$app->session->getFlash('success')) ?></div>

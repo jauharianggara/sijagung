@@ -198,7 +198,8 @@ class SiteController extends Controller
         $model = new \common\models\PasswordResetRequestForm();
         if ($model->load(Yii::$app->request->post()) && $model->validate()) {
             $model->processRequest();
-            Yii::$app->session->setFlash('success', 'Jika akun terdaftar, tautan pemulihan telah dikirim ke email.');
+            // SPBE A.5 (alur spora) — pesan sukses menyebut email tujuan
+            Yii::$app->session->setFlash('success', 'Tautan reset password telah dikirim ke email ' . $model->getUser()->email . '. Silakan periksa kotak masuk atau folder spam Anda untuk melihat link reset password.');
 
             return $this->refresh();
         }

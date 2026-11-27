@@ -19,6 +19,14 @@ class PasswordResetRequestForm extends Model
      */
     private $_user;
 
+    /**
+     * SPBE A.5 — user aktif hasil validasi identitas (untuk pesan flash kontroler).
+     */
+    public function getUser()
+    {
+        return $this->_user;
+    }
+
     public function attributeLabels()
     {
         return [
@@ -71,10 +79,14 @@ class PasswordResetRequestForm extends Model
         $this->_user = $user;
 
         if ($user === null) {
-            // tetap sukses secara UX; catat permintaan generik
-            $requests[] = $now;
-            Yii::$app->session->set('reset_request_attempts', $requests);
-            Yii::$app->session->set('reset_request', ['identity' => $identity, 'time' => $now]);
+            // SPBE A.5 (alur spora) — identitas tidak terdaftar ditolak eksplisit
+            $this->addError($attribute, 'Email tidak terdaftar.');
+            return;
+        }
+
+        // SPBE A.5 (alur spora) — akun tanpa email tidak dapat menerima tautan
+        if (empty($user->email)) {
+            $this->addError($attribute, 'Akun tidak memiliki alamat email. Silakan hubungi admin untuk reset kata sandi.');
             return;
         }
 
