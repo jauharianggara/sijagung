@@ -88,7 +88,7 @@ class BeritaController extends Controller
                 endif;
 
                 if (is_dir($path)):
-                    $name = 'file_' . rand(1000, 9999) . time();
+                    $name = 'file_' . \Yii::$app->security->generateRandomString(16) . time();
                     $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
                     $model->fileUpload = $link . $name . '.' . $model->file_upload->extension;
                 endif;
@@ -103,7 +103,7 @@ class BeritaController extends Controller
                 endif;
 
                 if (is_dir($path)):
-                    $name = 'image_' . rand(1000, 9999) . time();
+                    $name = 'image_' . \Yii::$app->security->generateRandomString(16) . time();
                     $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
                     $model->imageUpload = $link . $name . '.' . $model->file_upload->extension;
                 endif;
@@ -147,7 +147,7 @@ class BeritaController extends Controller
                 endif;
 
                 if (is_dir($path)):
-                    $name = 'file_' . rand(1000, 9999) . time();
+                    $name = 'file_' . \Yii::$app->security->generateRandomString(16) . time();
                     $model->file_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
                     $model->fileUpload = $link . $name . '.' . $model->file_upload->extension;
                 endif;
@@ -162,7 +162,7 @@ class BeritaController extends Controller
                 endif;
 
                 if (is_dir($path)):
-                    $name = 'image_' . rand(1000, 9999) . time();
+                    $name = 'image_' . \Yii::$app->security->generateRandomString(16) . time();
                     $model->image_upload->saveAs($path . $name . '.' . $model->file_upload->extension);
                     $model->imageUpload = $link . $name . '.' . $model->file_upload->extension;
                 endif;
