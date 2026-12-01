@@ -151,11 +151,30 @@ class PasswordResetRequestForm extends Model
         $fromEmail = $smtp['from_email'] ?? 'no-reply@localhost';
         $fromName = $smtp['from_name'] ?? 'SIJAGUNG';
 
+        $username = (string) ($user->username ?? '');
+        $safeUser = \yii\helpers\Html::encode($username);
+        $safeUrl = \yii\helpers\Html::encode($url);
+        $textBody = "Bapak/Ibu {$username},\n\n"
+            . "Kami menerima permintaan atur ulang kata sandi untuk akun \"{$username}\" pada aplikasi SIJAGUNG.\n\n"
+            . "Tautan atur ulang (berlaku 1 jam, hanya dapat dipakai satu kali):\n{$url}\n\n"
+            . "Buka tautan di atas untuk membuat kata sandi baru.\n\n"
+            . "Jika Bapak/Ibu tidak meminta atur ulang ini, abaikan email ini — kata sandi Anda tidak akan berubah.\n"
+            . "Untuk keamanan akun, jangan bagikan email atau tautan ini kepada siapa pun.\n\n"
+            . "Hormat kami,\nTim SIJAGUNG";
+        $htmlBody = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:560px">'
+            . '<p>Bapak/Ibu <b>' . $safeUser . '</b>,</p>'
+            . '<p>Kami menerima permintaan atur ulang kata sandi untuk akun Anda pada aplikasi <b>SIJAGUNG</b>.</p>'
+            . '<p style="margin:20px 0"><a href="' . $safeUrl . '" style="display:inline-block;background:#0b6b3a;color:#ffffff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold">Atur Ulang Kata Sandi</a></p>'
+            . '<p>Atau salin tautan berikut ke peramban (berlaku <b>1 jam</b>, sekali pakai):<br><span style="color:#555;word-break:break-all">' . $safeUrl . '</span></p>'
+            . '<p>Jika Bapak/Ibu tidak meminta atur ulang ini, abaikan email ini — kata sandi Anda tidak berubah. Jangan bagikan email atau tautan ini kepada siapa pun.</p>'
+            . '<p style="color:#777">Hormat kami,<br>Tim SIJAGUNG</p>'
+            . '</div>';
         $message = $mailer->compose()
             ->setFrom([$fromEmail => $fromName])
             ->setTo($user->email)
-            ->setSubject('Reset Kata Sandi - SIJAGUNG')
-            ->setTextBody("Klik tautan berikut (berlaku 1 jam):\n{$url}\n\nJika bukan Anda, abaikan email ini.");
+            ->setSubject('Permintaan Atur Ulang Kata Sandi — SIJAGUNG')
+            ->setTextBody($textBody)
+            ->setHtmlBody($htmlBody);
 
         try {
             if (!$message->send()) {
