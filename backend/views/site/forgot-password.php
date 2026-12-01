@@ -52,6 +52,16 @@ $this->registerCss("
             <div class="sjg-ok"><i class="fa fa-check"></i> <?= Html::encode(Yii::$app->session->getFlash('success')) ?></div>
         <?php endif; ?>
 
+<?php
+$this->registerJsFile('https://www.google.com/recaptcha/api.js?render=' . Yii::$app->params['recaptchaV3']['siteKey']);
+$this->registerJs("window.onSubmitForgot = function () {
+    var t = document.querySelector('[name=\"g-recaptcha-response\"]');
+    var f = document.getElementById('forgotpasswordform');
+    if (t && t.value) { f.querySelectorAll('[name=\"PasswordResetRequestForm[recaptchaToken]\"]').forEach(function (i) { i.value = t.value; }); } // api.js menaruh token di badge DI LUAR form — salin ke field form
+    f.submit();
+};
+");
+?>
         <?php $form = ActiveForm::begin(['id' => 'forgotpasswordform', 'enableClientValidation' => false]); ?>
 
         <?php $fpErrs = [];
@@ -71,9 +81,14 @@ $this->registerCss("
             ->label(false)
             ->textInput(['placeholder' => $model->getAttributeLabel('identity'), 'autofocus' => true]) ?>
 
+        <?= Html::hiddenInput('PasswordResetRequestForm[recaptchaToken]', '', ['id' => 'fp-recaptcha-token']) ?>
+
         <?= Html::submitButton('<i class="glyphicon glyphicon-send"></i> Kirim Tautan Pemulihan', [
             'class' => 'sjg-btn',
             'name' => 'forgot-password-button',
+            'data-sitekey' => Yii::$app->params['recaptchaV3']['siteKey'],
+            'data-callback' => 'onSubmitForgot',
+            'data-action' => 'forgot-password',
         ]) ?>
 
         <?php ActiveForm::end(); ?>

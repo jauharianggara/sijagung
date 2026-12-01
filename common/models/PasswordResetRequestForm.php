@@ -15,6 +15,16 @@ class PasswordResetRequestForm extends Model
     public $identity;
 
     /**
+     * @var string token reCAPTCHA v3 dari badge form.
+     */
+    public $recaptchaToken;
+
+    /**
+     * @var bool penanda verifikasi reCAPTCHA sudah dijalankan.
+     */
+    private $_rcVerified = false;
+
+    /**
      * @var User|null user yang cocok (internal)
      */
     private $_user;
@@ -34,12 +44,51 @@ class PasswordResetRequestForm extends Model
         ];
     }
 
+    /**
+     * SPBE B.6 — verifikasi reCAPTCHA v3 (pola LoginForm::validateRecaptcha).
+     * Kunci uji Google di-skip agar dev tidak terblokir.
+     * @param string $attribute
+     * @param array $params
+     */
+    public function validateRecaptcha($attribute, $params)
+    {
+        if ($this->_rcVerified) { return; } // sudah diverifikasi — jangan konsumsi token 2x
+        $this->_rcVerified = true;
+        $token = $this->$attribute ?: (string) Yii::$app->request->post('g-recaptcha-response');
+        $secret = Yii::$app->params['recaptchaV3']['secret'] ?? '';
+        if ($secret === '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe') {
+            return; // kunci uji = tidak ada verifikasi nyata, skip
+        }
+        if ($token === '') {
+            // SPBE F.4 — audit: reCAPTCHA gagal (token kosong)
+            \common\components\AuditLogger::record('auth.recaptcha_failed', ['flow' => 'forgot-password', 'identity' => (string) $this->identity], 'warning');
+            $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Muat ulang halaman lalu coba lagi.');
+            return;
+        }
+        $ch = curl_init('https://www.google.com/recaptcha/api/siteverify');
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token]),
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 5,
+        ]);
+        $body = curl_exec($ch);
+        curl_close($ch);
+        $result = json_decode((string) $body, true);
+        if (empty($result['success'])) {
+            // SPBE F.4 — audit: reCAPTCHA ditolak Google siteverify
+            \common\components\AuditLogger::record('auth.recaptcha_failed', ['flow' => 'forgot-password', 'identity' => (string) $this->identity], 'warning');
+            $this->addError($attribute, 'Verifikasi reCAPTCHA gagal. Coba lagi.');
+        }
+    }
+
     public function rules()
     {
         return [
             ['identity', 'trim'],
             ['identity', 'required', 'message' => 'Email atau username wajib diisi.'],
             ['identity', 'validateIdentity'],
+            ['recaptchaToken', 'validateRecaptcha'],
         ];
     }
 
