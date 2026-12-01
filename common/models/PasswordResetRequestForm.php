@@ -88,7 +88,7 @@ class PasswordResetRequestForm extends Model
             ['identity', 'trim'],
             ['identity', 'required', 'message' => 'Email atau username wajib diisi.'],
             ['identity', 'validateIdentity'],
-            ['recaptchaToken', 'validateRecaptcha'],
+            ['recaptchaToken', 'validateRecaptcha', 'skipOnEmpty' => false],
         ];
     }
 
