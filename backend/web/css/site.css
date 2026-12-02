@@ -67,3 +67,21 @@ a.desc:after {
   accent-color: #2f7fd1;
   cursor: pointer;
 }
+
+/* SPBE B.4 — kotak centang "Ingat saya" login selalu terlihat.
+   Tema menyembunyikan semua checkbox native ([type=checkbox]:not(:checked)/:checked
+   {position:absolute; left:-9999px; opacity:0}, style.css ±6959) dan hanya menggambar
+   ulang pola `input + label` (halaman permission mimin, rule .checkboxPermission di
+   atas). Markup login <label><input> teks</label> (.sjg-remember) tidak memenuhi
+   pola itu sehingga kotaknya tidak tampak. Rule ini scoped ke blok remember saja. */
+.sjg-remember input[type="checkbox"] {
+  position: static !important;
+  left: auto !important;
+  opacity: 1 !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 8px 0 0 !important;
+  vertical-align: middle !important;
+  accent-color: #2f7fd1;
+  cursor: pointer;
+}
