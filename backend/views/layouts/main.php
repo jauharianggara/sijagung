@@ -19,6 +19,10 @@ if (Yii::$app->controller->action->id === 'login') {
 
       AppAsset::register($this);
 
+    if (!Yii::$app->user->getIsGuest()) {
+        \backend\components\SessionKeepAlive::register($this);
+    }
+
     ?>
     <?php $this->beginPage() ?>
     <!DOCTYPE html>

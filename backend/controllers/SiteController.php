@@ -47,7 +47,7 @@ class SiteController extends Controller
                         'allow' => true,
                     ],
                     [
-                        'actions' => ['logout', 'index', 'ubah-password', 'security-alerts'],
+                        'actions' => ['logout', 'index', 'ubah-password', 'security-alerts', 'keep-alive'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -57,6 +57,8 @@ class SiteController extends Controller
                 'class' => VerbFilter::className(),
                 'actions' => [
                     'logout' => ['post'],
+                    // Keep-alive sesi (auto-logout hanya saat tidak aktif) — hanya GET (POST -> 405)
+                    'keep-alive' => ['get'],
                 ],
             ],
         ];
@@ -322,6 +324,21 @@ class SiteController extends Controller
         Yii::$app->user->logout();
 
         return $this->goHome();
+    }
+
+    /**
+     * Keep-alive sesi — GET /site/keep-alive -> 204 No Content.
+     * Refresh __expire authTimeout sudah dilakukan renewAuthStatus() saat AccessControl '@'
+     * memuat identitas; aksi ini tidak merender apa pun. Dipanggil oleh
+     * backend\components\SessionKeepAlive (backend/web/js/session-keepalive.js) HANYA saat
+     * pengguna aktif & tab terlihat; tamu -> 302 + X-Redirect (XHR, dipindahkan yii.js) / 302 (non-XHR).
+     *
+     * @return void
+     */
+    public function actionKeepAlive()
+    {
+        Yii::$app->response->setStatusCode(204);
+        Yii::$app->response->headers->set('Cache-Control', 'no-store');
     }
 
     public function actionSendNotif()

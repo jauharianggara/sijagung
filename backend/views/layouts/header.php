@@ -52,6 +52,11 @@ $notifCount = count($notif);
             <!-- User profile and search -->
             <!-- ============================================================== -->
             <ul class="navbar-nav my-lg-0">
+            <?php if (!\Yii::$app->user->isGuest): // Indikator sisa sesi — angka & warna diisi backend/web/js/session-keepalive.js ?>
+            <li class="nav-item" id="ska-timer-wrap" title="Sisa waktu sebelum logout otomatis; reset tiap ada aktivitas">
+                <a class="nav-link text-muted waves-effect waves-dark" href="#" onclick="return false"><i class="mdi mdi-timer"></i> <span id="ska-timer">--:--</span></a>
+            </li>
+            <?php endif; ?>
             <?php 
                 if(\Yii::$app->authManager-> getAssignment('admin',\Yii::$app->user->id)):
             ?>
