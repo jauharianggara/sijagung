@@ -40,9 +40,6 @@ $this->registerCss("
     .sjg-forgot { margin-top: 14px; }
     .sjg-forgot a { font-size: 13.5px; color: #2f7fd1; text-decoration: none; }
     .sjg-forgot a:hover { text-decoration: underline; }
-    .sjg-remember { text-align: left; margin: -4px 0 12px; font-size: 13.5px; color: #555; }
-    .sjg-remember label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; font-weight: 400; margin: 0; }
-    .sjg-remember input[type=checkbox] { width: 15px; height: 15px; accent-color: #2f7fd1; margin: 0; cursor: pointer; }
 ");
 $this->registerJsFile('@web/js/password-field.js?v=' . filemtime(Yii::getAlias('@app/web/js/password-field.js')), ['position' => \yii\web\View::POS_END]);
 $this->registerJsFile('https://www.google.com/recaptcha/api.js?render=' . Yii::$app->params['recaptchaV3']['siteKey']);
@@ -80,10 +77,6 @@ $this->registerJs("(function () { var init = setInterval(function () { var f = d
             ->field($model, 'password', $fieldOptions2)
             ->label(false)
             ->passwordInput(['placeholder' => $model->getAttributeLabel('password')]) ?>
-
-        <div class="sjg-remember">
-            <?= Html::activeCheckbox($model, 'rememberMe', ['label' => 'Ingat saya di perangkat ini', 'value' => '1', 'uncheck' => '0']) ?>
-        </div>
 
         <?= Html::button('<i class="glyphicon glyphicon-log-in"></i> Masuk Aplikasi', [
             'class' => 'sjg-btn g-recaptcha',
