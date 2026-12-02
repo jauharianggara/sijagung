@@ -45,9 +45,9 @@ return [
             'identityClass' => 'common\models\User',
             'enableAutoLogin' => true,
             'identityCookie' => ['name' => '_identity-backend-sijagung', 'httpOnly' => true, 'sameSite' => 'Lax', 'secure' => YII_ENV_PROD],
-            // 2 Des 2026 (pola SPORA, ACC user "implementsikan di sijagung"): idle 60 dtk — logout 1 menit setelah aktivitas terakhir.
+            // 2 Des 2026 (ACC user "IDLE 1 JAM SEMUA ACC", pola SPORA): idle 3600 dtk — logout 1 jam setelah aktivitas terakhir.
             // Keep-alive (backend\components\SessionKeepAlive) menjaga sesi hanya selama pengguna aktif & tab terlihat.
-            'authTimeout' => 60,
+            'authTimeout' => 3600,
             // SPBE B.9 — batas total sesi sejak login (8 jam), terlepas dari aktivitas
             'absoluteAuthTimeout' => 28800,
         ],
