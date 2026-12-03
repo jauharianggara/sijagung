@@ -89,7 +89,8 @@ $this->params['breadcrumbs'][] = $this->title;
                                 'format' => 'raw',
                             ],
                             [
-                                'options' => ['width' => '260px'],
+                                'options' => ['width' => '200px'],
+                                'contentOptions' => ['style' => 'white-space: nowrap;'],
                                 'header' => 'Action',
                                 'class' => 'yii\grid\ActionColumn',
                                 'template' => '{ubah} {reset-password}',
@@ -100,7 +101,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                             ['ubah', 'id' => $model->id],
                                             [
                                                 'title' => 'Ubah data user',
-                                                'class' => 'btn btn-outline-primary',
+                                                'class' => 'btn btn-sm btn-outline-primary',
                                             ]
                                         );
                                     },
@@ -110,7 +111,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                             ['reset-password', 'id' => $model->id],
                                             [
                                                 'title' => 'Reset kata sandi',
-                                                'class' => 'btn btn-outline-warning',
+                                                'class' => 'btn btn-sm btn-outline-warning',
                                             ]
                                         );
                                     },
