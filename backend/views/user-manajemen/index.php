@@ -2,11 +2,15 @@
 
 use yii\helpers\Html;
 use hscstudio\mimin\components\Mimin;
+use yii\helpers\Url;
 use backend\components\GridView;
 
 /* @var $this yii\web\View */
 /* @var $dataProvider yii\data\ActiveDataProvider */
 /* @var $rolesByUser array */
+/* @var $q string */
+/* @var $status string */
+/* @var $role string */
 $this->title = 'Manajemen User';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
@@ -30,6 +34,32 @@ $this->params['breadcrumbs'][] = $this->title;
                 <?php if (Yii::$app->session->hasFlash('success')): ?>
                     <div class="alert alert-success"><?= Html::encode(Yii::$app->session->getFlash('success')) ?></div>
                 <?php endif; ?>
+                <?php /* Search + filter — paritas spora2026 user-manajemen */ ?>
+                <form class="form-inline mb-3" method="get">
+                    <div class="form-group mx-sm-2">
+                        <input type="text" class="form-control" name="q" placeholder="Cari username / nama / email" value="<?= Html::encode($q) ?>">
+                    </div>
+                    <div class="form-group mx-sm-2">
+                        <select class="form-control" name="status">
+                            <option value="">Semua Status</option>
+                            <option value="<?= backend\models\User::STATUS_ACTIVE ?>" <?= $status !== '' && (int) $status === backend\models\User::STATUS_ACTIVE ? 'selected' : '' ?>>Aktif</option>
+                            <option value="<?= backend\models\User::STATUS_DELETED ?>" <?= $status !== '' && (int) $status === backend\models\User::STATUS_DELETED ? 'selected' : '' ?>>Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="form-group mx-sm-2">
+                        <select class="form-control" name="role">
+                            <option value="">Semua Role</option>
+                            <?php $daftarRole = Yii::$app->authManager->getRoles(); ksort($daftarRole); ?>
+                            <?php foreach ($daftarRole as $nama => $item): ?>
+                                <option value="<?= Html::encode($nama) ?>" <?= $role === $nama ? 'selected' : '' ?>><?= Html::encode($nama) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><span class="fa fa-search"></span> Cari</button>
+                    <?php if ($q !== '' || $status !== '' || $role !== ''): ?>
+                        <a class="btn btn-outline-secondary ml-1" href="<?= Url::to(['index']) ?>">Reset</a>
+                    <?php endif; ?>
+                </form>
                 <div class="table-responsive">
                     <?= GridView::widget([
                         'dataProvider' => $dataProvider,

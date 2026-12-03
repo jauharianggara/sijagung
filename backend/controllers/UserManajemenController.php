@@ -49,18 +49,46 @@ class UserManajemenController extends Controller
     }
 
     /**
-     * Grid daftar user.
+     * Grid daftar user + cari (q: username/nama/email) + filter status & role.
      */
     public function actionIndex()
     {
+        $q = trim((string) Yii::$app->request->get('q'));
+        $status = Yii::$app->request->get('status');
+        $statusOk = $status !== null && $status !== ''
+            && in_array((int) $status, [User::STATUS_ACTIVE, User::STATUS_DELETED], true);
+        $role = trim((string) Yii::$app->request->get('role'));
+        $roleOk = $role !== '' && Yii::$app->authManager->getRole($role) !== null;
+
+        $query = User::find();
+        if ($q !== '') {
+            $query->andWhere(['or',
+                ['like', 'username', $q],
+                ['like', 'nama', $q],
+                ['like', 'email', $q],
+            ]);
+        }
+        if ($statusOk) {
+            $query->andWhere(['status' => (int) $status]);
+        }
+        if ($roleOk) {
+            $query->andWhere(['in', 'id',
+                (new Query())->select('user_id')->from('{{%auth_assignment}}')->where(['item_name' => $role]),
+            ]);
+        }
+
         $dataProvider = new ActiveDataProvider([
-            'query' => User::find()->orderBy(['username' => SORT_ASC]),
+            'query' => $query,
             'pagination' => ['pageSize' => 20],
+            'sort' => ['defaultOrder' => ['username' => SORT_ASC]],
         ]);
 
         return $this->render('index', [
             'dataProvider' => $dataProvider,
             'rolesByUser' => $this->rolesByUser(),
+            'q' => $q,
+            'status' => $statusOk ? (string) (int) $status : '',
+            'role' => $roleOk ? $role : '',
         ]);
     }
 
